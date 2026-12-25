@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{font-family:'DM Sans',sans-serif;color:#f4f7f3;background:#07110f;font-synthesis:none}
+*{box-sizing:border-box}
+html,body,#game{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#07110f;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.hidden{display:none!important}
+.loading-screen{position:fixed;inset:0;z-index:20;background:#07110f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .7s}
+.loading-mark{font:900 54px 'Barlow Condensed';letter-spacing:-3px;color:#eaf4eb}.loading-mark span,.brand span{color:#8ee0ae}
+.loading-title{font:800 18px 'Barlow Condensed';letter-spacing:7px}.loading-sub,.mini-label,.eyebrow{font-size:9px;letter-spacing:2.5px;color:#a4b7aa}
+.loading-track{width:180px;height:2px;background:#25362c;margin-top:16px;overflow:hidden}.loading-track i{display:block;height:100%;width:35%;background:#8ee0ae;animation:load 1.4s infinite ease-in-out}
+@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(400%)}}
+.menu-screen{position:fixed;inset:0;z-index:10;background:linear-gradient(90deg,rgba(4,12,10,.94) 0%,rgba(4,12,10,.65) 48%,rgba(4,12,10,.05) 100%),linear-gradient(0deg,rgba(4,12,10,.65),transparent 30%);display:flex;flex-direction:column;justify-content:space-between;padding:34px 5vw 25px}
+.menu-top,.menu-bottom,.topbar,.top-right{display:flex;align-items:center;justify-content:space-between}
+.brand{font:900 23px 'Barlow Condensed';letter-spacing:3px}.brand span{margin-left:3px}.brand.small{font-size:18px}
+.build-tag,.menu-bottom,.world-label,.online-pill{font-size:9px;letter-spacing:1.8px;color:#b8c7bb}
+.menu-copy{max-width:550px;margin-left:4vw;margin-top:-2vh}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#b4c9b8}.eyebrow span{width:7px;height:7px;border-radius:50%;background:#8ee0ae;box-shadow:0 0 12px #8ee0ae}
+h1{font:900 clamp(65px,10vw,125px)/.82 'Barlow Condensed';letter-spacing:-2px;margin:23px 0 20px}
+h1 em{font-style:normal;color:#8ee0ae}
+.menu-copy p{max-width:390px;color:#bdc9c0;font-size:14px;line-height:1.8}
+.menu-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+button{font:700 10px 'DM Sans';letter-spacing:1.4px;cursor:pointer}
+.primary-btn{border:0;background:#8ee0ae;color:#07110f;padding:17px 22px;min-width:210px;transition:.2s}
+.primary-btn:hover{background:#b1f0c7;transform:translateY(-2px)}
+.primary-btn b{font-size:17px;margin-left:22px}
+.secondary-btn{border:1px solid #ffffff55;background:#ffffff0b;color:#fff;padding:17px 22px}
+.how-panel{margin-top:15px;color:#d3dfd6;font-size:11px;line-height:1.9;background:#0b1915cc;border:1px solid #ffffff20;padding:14px;max-width:430px}
+.menu-bottom{font-size:8px;color:#8fa096}
+.hud{position:fixed;inset:0;z-index:5;pointer-events:none}
+.topbar{position:absolute;top:0;left:0;right:0;padding:22px 28px;background:linear-gradient(#06100dc9,transparent)}
+.world-label{margin-left:30px;margin-right:auto}.world-label i,.online-pill i{display:inline-block;width:6px;height:6px;background:#8ee0ae;border-radius:50%;margin-right:7px;box-shadow:0 0 9px #8ee0ae}
+.top-right{gap:14px}.online-pill{background:#07130fc9;border:1px solid #ffffff25;padding:9px 12px;border-radius:3px;font-size:8px}
+.icon-btn{pointer-events:auto;border:1px solid #ffffff40;background:#07130fc9;color:#fff;width:36px;height:36px;font-size:17px;border-radius:3px}
+.mission-card{position:absolute;top:100px;left:28px;width:245px;background:#07130fbd;border:1px solid #ffffff24;border-left:2px solid #8ee0ae;padding:16px;backdrop-filter:blur(10px)}
+.mission-card strong{display:block;font:700 19px 'Barlow Condensed';letter-spacing:1px;margin-top:8px}.mission-card p{font-size:10px;color:#b6c4b9;line-height:1.6}
+.mission-progress{height:3px;background:#34453b;margin:13px 0 7px}.mission-progress i{display:block;height:100%;width:0;background:#8ee0ae;transition:width .3s}
+.mission-card small{font-size:8px;letter-spacing:1px;color:#a8b8ac}
+.crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#ffffff9c;text-shadow:0 1px 5px #000}
+.bottom-hud{position:absolute;bottom:22px;left:28px;right:28px;display:flex;align-items:end;justify-content:space-between}
+.player-card{display:flex;gap:10px;align-items:center;background:#07130fc9;border:1px solid #ffffff25;padding:9px 13px}
+.avatar{width:30px;height:30px;display:grid;place-items:center;background:#8ee0ae;color:#07110f;font-weight:900}
+.player-card strong,.player-card small{display:block}.player-card strong{font-size:9px;letter-spacing:1.2px}.player-card small{font-size:8px;color:#a5b5a9;margin-top:4px;letter-spacing:1px}
+.coordinates{font-size:9px;letter-spacing:2px;color:#e0e9e2;background:#07130fc9;padding:10px 13px}
+.toast{position:absolute;bottom:85px;left:50%;transform:translateX(-50%);padding:11px 16px;background:#07130fe8;border:1px solid #8ee0ae66;font-size:10px;letter-spacing:1px;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;z-index:15;background:#020806c9;display:grid;place-items:center;padding:20px;pointer-events:auto}
+.modal-card{position:relative;width:min(420px,100%);background:#0d1b15;border:1px solid #ffffff25;padding:30px}
+.modal-card h2{font:800 35px 'Barlow Condensed';margin:8px 0 25px}
+.close-btn{position:absolute;right:18px;top:14px;background:none;border:0;color:white;font-size:27px}
+.modal-card label{display:block;font-size:10px;color:#aebeb1;letter-spacing:1px;margin:15px 0}
+.modal-card input,.modal-card select{display:block;width:100%;margin-top:8px;background:#07110f;border:1px solid #ffffff30;color:white;padding:12px;font:13px 'DM Sans'}
+.full{width:100%;margin-top:12px}.settings-note{font-size:9px;color:#839489;line-height:1.7}
+.mobile-controls{display:none;position:absolute;bottom:85px;left:22px;right:22px;align-items:end;justify-content:space-between;pointer-events:auto}
+.joystick{width:112px;height:112px;border:1px solid #ffffff66;background:#07130f66;border-radius:50%;position:relative;touch-action:none}
+.stick{position:absolute;width:44px;height:44px;border-radius:50%;background:#8ee0aecc;border:2px solid #eaffef;left:33px;top:33px}
+.jump-btn{width:65px;height:65px;border-radius:50%;border:1px solid #ffffff99;background:#07130f99;color:white;font-size:9px}
+@media(max-width:700px){.menu-screen{padding:23px 22px 18px;background:linear-gradient(90deg,#04100edb,transparent),linear-gradient(0deg,#04100ec9,transparent 50%)}.menu-copy{margin-left:0}.build-tag{font-size:7px}.menu-bottom{font-size:7px}.world-label{display:none}.topbar{padding:16px}.mission-card{top:78px;left:16px;width:205px;padding:12px}.mission-card strong{font-size:16px}.mission-card p{font-size:9px}.bottom-hud{left:16px;right:16px;bottom:15px}.coordinates{font-size:8px}.mobile-controls{display:flex}.crosshair{display:none}}
+@media(pointer:coarse){.mobile-controls{display:flex}}
