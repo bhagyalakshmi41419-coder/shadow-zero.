@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080d16" />
+  <meta name="description" content="SHADOW ZERO — an open-world browser adventure." />
+  <title>SHADOW ZERO</title>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">S</span><div><b>SHADOW ZERO</b><small>FRONTIER PROTOCOL</small></div></div>
+      <div class="server-status"><i></i><span id="connection">CONNECTING</span></div>
+    </header>
+    <section class="hud">
+      <div class="mission"><small>ACTIVE OBJECTIVE</small><strong>REACH THE SIGNAL TOWER</strong><span>Explore the frontier. Find the beacon.</span></div>
+      <div class="coords" id="coords">X 000 · Z 000</div>
+    </section>
+    <div class="crosshair">+</div>
+    <div class="bottom-hud"><span>WASD MOVE</span><span>SHIFT SPRINT</span><span>SPACE JUMP</span><span>DRAG TO LOOK</span></div>
+    <div class="menu" id="menu">
+      <div class="menu-card">
+        <div class="eyebrow">A NEW FRONTIER AWAITS</div>
+        <h1>SHADOW<br><em>ZERO</em></h1>
+        <p>Beyond the edge of the known world, the signal is calling.</p>
+        <label for="playerName">CALLSIGN</label>
+        <input id="playerName" maxlength="16" value="Wanderer" autocomplete="nickname" />
+        <button id="playBtn">ENTER THE FRONTIER <span>↗</span></button>
+        <small class="credit">A browser adventure · Founder: Himakarthik Saladagu</small>
+      </div>
+    </div>
+    <div class="toast" id="toast">Welcome to the frontier</div>
+    <div class="mobile-controls" id="mobileControls">
+      <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+      <button class="jump" id="jumpBtn">↑</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
