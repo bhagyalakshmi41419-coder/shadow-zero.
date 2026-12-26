@@ -2,12 +2,13 @@ const $=s=>document.querySelector(s);
 const sidebar=$("#sidebar"),prompt=$("#prompt"),conversation=$("#conversation"),welcome=$("#welcome"),historyList=$("#historyList"),sendBtn=$("#sendBtn");
 const API_URL="https://nexgpt-api.bhagyalakshmi41419.workers.dev/chat";
 let chats=JSON.parse(localStorage.getItem("nexgpt_chats")||"[]"),activeId=null,busy=false;
+if(window.matchMedia("(max-width:760px)").matches)sidebar.classList.add("closed");
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
 function save(){localStorage.setItem("nexgpt_chats",JSON.stringify(chats));renderHistory()}
 function renderHistory(){historyList.innerHTML="";if(!chats.length){historyList.innerHTML='<div class="history-empty">Your recent chats will appear here.</div>';return}chats.slice().reverse().forEach(c=>{const b=document.createElement("button");b.className="history-item";b.textContent=c.title;b.onclick=()=>openChat(c.id);historyList.append(b)})}
-function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;activeId=id;conversation.innerHTML="";c.messages.forEach(m=>addMessage(m.role,m.text,false));welcome.style.display="none";conversation.classList.add("visible");conversation.scrollTop=conversation.scrollHeight}
+function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;sidebar.classList.add("closed");activeId=id;conversation.innerHTML="";c.messages.forEach(m=>addMessage(m.role,m.text,false));welcome.style.display="none";conversation.classList.add("visible");conversation.scrollTop=conversation.scrollHeight}
 function addMessage(role,text,scroll=true){const row=document.createElement("div");row.className="message "+role;const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;if(role==="assistant"){const av=document.createElement("div");av.className="message-avatar";av.textContent="N";row.append(av)}row.append(bubble);conversation.append(row);if(scroll)conversation.scrollTop=conversation.scrollHeight;return bubble}
-function newChat(){if(busy)return;activeId=null;conversation.innerHTML="";conversation.classList.remove("visible");welcome.style.display="block";prompt.value="";prompt.focus()}
+function newChat(){if(busy)return;sidebar.classList.add("closed");activeId=null;conversation.innerHTML="";conversation.classList.remove("visible");welcome.style.display="block";prompt.value="";prompt.focus()}
 async function send(){
  const text=prompt.value.trim();if(!text||busy)return;
  if(!activeId){activeId=String(Date.now());chats.push({id:activeId,title:text.slice(0,42),messages:[]})}
