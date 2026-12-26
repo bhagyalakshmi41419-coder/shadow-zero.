@@ -26,3 +26,23 @@ form{display:flex;gap:8px}textarea{flex:1;resize:vertical;border:1px solid #dfe6
 .disclaimer{color:#8a98aa;font-size:9px;margin-top:10px}
 @media(max-width:900px){main{grid-template-columns:1fr}.stage{height:480px}aside{min-height:600px}}
 @media(max-width:560px){main{padding:0 14px;margin:22px auto}.stage{height:410px}.hint{right:10px;bottom:82px;max-width:145px;line-height:1.4}h1{font-size:28px}header{padding:0 16px}}
+
+/* Always-visible teacher fallback: remains on screen if WebGL or the Three.js CDN fails. */
+#scene-fallback{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,70px);padding:24px;background:radial-gradient(ellipse at 50% 35%,#cce8ff 0%,#8ab8df 54%,#315a82 100%);transition:opacity .25s}
+#scene-fallback.is-hidden{opacity:0;pointer-events:none;visibility:hidden}
+.fallback-person{position:relative;width:clamp(145px,22vw,245px);height:clamp(255px,37vw,390px);flex:none}
+.fallback-head{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:112px;height:137px;border-radius:48% 48% 45% 45%;background:linear-gradient(110deg,#87543f,#b87958 55%,#8c5944);box-shadow:inset -10px -5px 0 #704633}
+.fallback-hair{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%) rotate(-5deg);width:125px;height:65px;border-radius:65% 55% 25% 22%;background:linear-gradient(130deg,#242938,#090d17 70%);box-shadow:-14px 12px 0 -4px #171d2b,12px 14px 0 -5px #151b29}
+.fallback-head:before,.fallback-head:after{content:"";position:absolute;top:59px;width:13px;height:7px;border-radius:8px;background:#17151a}
+.fallback-head:before{left:24px}.fallback-head:after{right:24px}
+.fallback-head i{position:absolute;top:62px;left:27px;width:7px;height:5px;border-radius:50%;background:#f5eee4}
+.fallback-head i+i{left:auto;right:27px}
+.fallback-head b{position:absolute;left:50%;bottom:25px;transform:translateX(-50%);width:25px;height:8px;border-bottom:2px solid #542d2b;border-radius:50%}
+.fallback-body{position:absolute;top:147px;left:50%;transform:translateX(-50%);width:165px;height:170px;border-radius:35px 35px 10px 10px;background:linear-gradient(90deg,#172b49,#294b76 50%,#172b49);box-shadow:0 22px 35px #102c4b66}
+.fallback-body:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:55px;height:135px;background:#f2f4f3;clip-path:polygon(0 0,100% 0,72% 100%,50% 82%,28% 100%)}
+.fallback-body span{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:17px;height:94px;background:#c79a4c;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%)}
+.fallback-copy{max-width:260px;color:#123354;text-shadow:0 1px 0 #ffffff55}
+.fallback-copy strong{display:block;font:800 clamp(22px,3vw,34px) Manrope}
+.fallback-copy small{display:block;margin-top:7px;font-weight:700;letter-spacing:1px;color:#204f7b}
+.fallback-copy p{font-size:12px;line-height:1.6;color:#244b70}
+@media(max-width:560px){#scene-fallback{flex-direction:column;gap:5px}.fallback-person{height:235px;transform:scale(.78);transform-origin:bottom center;margin-top:-28px;margin-bottom:-32px}.fallback-copy{text-align:center}.fallback-copy p{max-width:260px}}
