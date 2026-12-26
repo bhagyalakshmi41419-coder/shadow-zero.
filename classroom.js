@@ -17,6 +17,8 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
 host.append(renderer.domElement);
+const fallback=document.querySelector("#scene-fallback");
+if(fallback) fallback.classList.add("is-hidden");
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.enablePan=false;controls.minDistance=9;controls.maxDistance=17;
 controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,1.65,0);
@@ -144,7 +146,8 @@ function animate(ms){
  controls.update();renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
-new ResizeObserver(()=>{const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}).observe(host);
+const resizeScene=()=>{const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
+if("ResizeObserver" in window)new ResizeObserver(resizeScene).observe(host);else window.addEventListener("resize",resizeScene);
 
 const API="https://nexgpt-api.bhagyalakshmi41419.workers.dev",chat=document.querySelector("#chat"),form=document.querySelector("#form"),input=document.querySelector("#question");let voice=true;
 function deviceId(){let id=localStorage.getItem("nexgpt_device_id");if(!id||!/^[a-f0-9-]{36}$/i.test(id)){id=crypto.randomUUID();localStorage.setItem("nexgpt_device_id",id);}return id;}
