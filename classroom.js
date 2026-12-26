@@ -1,171 +1,52 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-
-const host=document.querySelector("#scene");
-if(!host) throw new Error("3D classroom scene element is missing");
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9fc9ed);
-scene.fog=new THREE.Fog(0x9fc9ed,17,34);
-const camera=new THREE.PerspectiveCamera(34,host.clientWidth/Math.max(host.clientHeight,1),.1,100);
-camera.position.set(0,4.0,12.8);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.setSize(host.clientWidth,host.clientHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-host.append(renderer.domElement);
-const fallback=document.querySelector("#scene-fallback");
-if(fallback) fallback.classList.add("is-hidden");
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.enablePan=false;controls.minDistance=9;controls.maxDistance=17;
-controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,1.65,0);
-
-scene.add(new THREE.HemisphereLight(0xeaf5ff,0x52627d,2.0));
-const key=new THREE.DirectionalLight(0xfff1df,3.2);key.position.set(-4,8,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
-const fill=new THREE.DirectionalLight(0x8acbff,1.8);fill.position.set(5,4,3);scene.add(fill);
-const rim=new THREE.PointLight(0x4bc8ff,28,18);rim.position.set(1,4,-4);scene.add(rim);
-const mat=(color,roughness=.5,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const skin=mat(0x9b6248,.62),skinLight=mat(0xb87958,.58),hair=mat(0x11131b,.8),hairHi=mat(0x242a38,.72);
-const navy=mat(0x1d365d,.38),navyLight=mat(0x294a77,.4),shirt=mat(0xf6f7f4,.56),tieMat=mat(0xc79a4c,.34,.28),trousers=mat(0x172b48,.56),shoeMat=mat(0x111722,.36,.12);
-const add=(mesh,x,y,z,parent=scene)=>{mesh.position.set(x,y,z);parent.add(mesh);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;};
-const ellipsoid=(parent,x,y,z,sx,sy,sz,material)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);m.scale.set(sx,sy,sz);return add(m,x,y,z,parent);};
-const roundedBox=(parent,x,y,z,w,h,d,material,r=.08)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);return add(m,x,y,z,parent);};
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),mat(0x31577f,.85));floor.rotation.x=-Math.PI/2;add(floor,0,-.08,0);
-const grid=new THREE.GridHelper(30,30,0x9bcfff,0x6089b4);grid.position.y=-.065;scene.add(grid);
-
-// A fully articulated, stylized teacher character with face, hair, hands and layered clothing.
-const teacher=new THREE.Group();teacher.position.set(-1.0,0,1.8);scene.add(teacher);
-const rig=new THREE.Group();teacher.add(rig);
-const torso=new THREE.Group();rig.add(torso);
-roundedBox(torso,0,1.72,0,.91,1.12,.48,navy,.14);
-ellipsoid(torso,0,2.22,0,.47,.25,.27,navy);
-roundedBox(torso,0,1.78,.252,.39,.91,.045,shirt,.035);
-const lapelL=roundedBox(torso,-.22,1.98,.285,.19,.66,.055,navyLight,.025);lapelL.rotation.z=-.25;
-const lapelR=roundedBox(torso,.22,1.98,.285,.19,.66,.055,navyLight,.025);lapelR.rotation.z=.25;
-const tie=new THREE.Group();torso.add(tie);
-const knot=new THREE.Mesh(new THREE.BoxGeometry(.13,.14,.07),tieMat);add(knot,0,2.18,.34,tie);
-const tieShape=new THREE.Mesh(new THREE.ConeGeometry(.105,.67,4),tieMat);tieShape.rotation.z=Math.PI;add(tieShape,0,1.79,.34,tie);
-for(let y=1.42;y<2.02;y+=.2)ellipsoid(torso,0,y,.29,.025,.025,.018,tieMat);
-
-// Neck and head: facial proportions, ears, eyes, brows, nose, smile and animated mouth.
-const neck=add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.28,24),skin),0,2.38,0,rig);
-const head=new THREE.Group();head.position.set(0,2.93,.025);rig.add(head);
-ellipsoid(head,0,-.025,0,.405,.515,.365,skin);
-// Slightly tapered lower face for a closer, slimmer stylized likeness.
-const jaw=ellipsoid(head,0,-.19,.035,.355,.30,.335,skin);
-for(const s of [-1,1]){
- ellipsoid(head,s*.405,-.04,-.005,.09,.14,.085,skinLight);
- ellipsoid(head,s*.15,.07,.322,.078,.062,.035,mat(0xf7f6ef,.3));
- ellipsoid(head,s*.15,.07,.354,.036,.043,.02,mat(0x34251f,.25));
- ellipsoid(head,s*.15,.07,.371,.018,.027,.012,mat(0x111827,.2));
- ellipsoid(head,s*.15,.088,.384,.009,.01,.008,mat(0xffffff,.2));
- const brow=roundedBox(head,s*.15,.19,.326,.19,.052,.06,hair,.02);brow.rotation.z=s*.08;
+(()=>{
+const $=s=>document.querySelector(s),teacherCanvas=$("#teacher-canvas"),topicCanvas=$("#topic-canvas");
+const tctx=teacherCanvas.getContext("2d"),vctx=topicCanvas.getContext("2d");
+let teacherSpeaking=false,voice=true,playing=false,elapsed=0,last=0,raf=0,videoKind="lesson",topic="atom";
+const topics={
+ atom:{title:"Atomic structure",caption:"An atom has a nucleus surrounded by electrons.",narration:"An atom has a tiny central nucleus containing protons and neutrons. Electrons occupy regions around the nucleus.",experiment:"Electron arrangement is a model. The animation shows particles moving around a central nucleus."},
+ solar:{title:"Solar system",caption:"Planets orbit the Sun at different distances.",narration:"The Sun is at the centre of our solar system. Eight planets orbit it. Their paths are called orbits.",experiment:"This scale model demonstrates orbital motion. The sizes and distances are not to scale."},
+ photosynthesis:{title:"Photosynthesis",caption:"Plants use light, water and carbon dioxide to make glucose.",narration:"During photosynthesis, green plants use sunlight, water and carbon dioxide to make glucose and release oxygen.",experiment:"This animated demonstration traces water and carbon dioxide entering a leaf and oxygen leaving it."},
+ circuit:{title:"Electric circuit",caption:"A closed circuit lets electric current flow.",narration:"A simple circuit needs a cell, connecting wires and a component such as a bulb. The path must be closed for current to flow.",experiment:"This is a low-voltage circuit simulation. It illustrates a cell, wires, a switch and a bulb."},
+ pythagoras:{title:"Pythagoras theorem",caption:"For a right triangle, a² + b² = c².",narration:"In a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides. This is a squared plus b squared equals c squared.",experiment:"The squares on the three sides show the area relationship in the Pythagorean theorem."},
+ density:{title:"Density demonstration",caption:"Density is mass divided by volume.",narration:"Density tells us how much mass is packed into a given volume. Density equals mass divided by volume.",experiment:"In this visual demonstration, two equal-sized blocks represent materials with different densities. The denser block is shown lower in the water model."}
+};
+function fitCanvas(c,ctx){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}ctx.setTransform(d,0,0,d,0,0);return {w:r.width,h:r.height};}
+function rr(c,x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
+function drawTeacher(ms){const {w,h}=fitCanvas(teacherCanvas,tctx),c=tctx,t=ms/1000;c.clearRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#c7e6ff");g.addColorStop(1,"#315a82");c.fillStyle=g;c.fillRect(0,0,w,h);
+c.fillStyle="#d8edff";c.beginPath();c.arc(w*.76,h*.22,Math.min(w,h)*.16,0,Math.PI*2);c.fill();rr(c,w*.43,h*.13,w*.49,h*.65,18,"#15395e");rr(c,w*.45,h*.15,w*.45,h*.59,12,"#0d2b4a");
+c.fillStyle="#c9eaff";c.font="700 15px Arial";c.fillText("TODAY'S CLASS",w*.49,h*.24);c.font="700 22px Arial";c.fillText("Explore • Learn",w*.49,h*.34);c.font="15px Arial";c.fillText("Science & Mathematics",w*.49,h*.43);c.fillStyle="#79c7ff";c.fillRect(w*.49,h*.51,w*.29,3);
+const cx=w*.24,headY=h*.28,scale=Math.min(w/650,h/400);c.save();c.translate(cx,headY);c.scale(scale,scale);
+const wave=teacherSpeaking?Math.sin(t*7)*.12:Math.sin(t*1.8)*.025;
+c.strokeStyle="#9b6248";c.lineWidth=18;c.lineCap="round";c.beginPath();c.moveTo(-38,118);c.lineTo(-58,190);c.moveTo(38,118);c.lineTo(62+wave*50,166+wave*30);c.stroke();
+rr(c,-58,104,116,128,22,"#203b63");rr(c,-24,105,48,116,8,"#f4f5f3");c.fillStyle="#c79a4c";c.beginPath();c.moveTo(-9,108);c.lineTo(9,108);c.lineTo(15,194);c.lineTo(0,211);c.lineTo(-15,194);c.closePath();c.fill();
+c.fillStyle="#9b6248";c.fillRect(-10,79,20,36);c.beginPath();c.ellipse(0,35,44,55,0,0,Math.PI*2);c.fill();
+c.fillStyle="#151923";c.beginPath();c.ellipse(0,-4,48,27,-.1,Math.PI,Math.PI*2);c.fill();c.beginPath();c.ellipse(-31,12,15,24,-.2,0,Math.PI*2);c.ellipse(29,12,13,20,.2,0,Math.PI*2);c.fill();
+c.fillStyle="#fff";c.beginPath();c.ellipse(-16,35,7,5,0,0,Math.PI*2);c.ellipse(16,35,7,5,0,0,Math.PI*2);c.fill();c.fillStyle="#24202a";c.beginPath();c.arc(-16,35,3,0,7);c.arc(16,35,3,0,7);c.fill();c.strokeStyle="#3c2524";c.lineWidth=2;c.beginPath();c.arc(0,59,11,.15,Math.PI-.15);c.stroke();
+c.restore();c.fillStyle="#fff";c.font="700 13px Arial";c.fillText("HIMAKARTHIK",Math.max(14,w*.08),h*.91);c.font="11px Arial";c.fillStyle="#d6ebff";c.fillText("Your 2D virtual teacher",Math.max(14,w*.08),h*.95);
 }
-ellipsoid(head,0,-.03,.375,.07,.095,.075,skinLight);
-ellipsoid(head,0,-.105,.36,.05,.035,.045,skin);
-const mouth=new THREE.Group();mouth.position.set(0,-.245,.355);head.add(mouth);
-const mouthOuter=ellipsoid(mouth,0,0,0,.105,.035,.025,mat(0x552c2b,.45));
-ellipsoid(mouth,0,-.006,.018,.068,.012,.012,mat(0xe9a3a0,.5));
-// Hair cap and separate swept locks create a soft, voluminous silhouette.
-ellipsoid(head,0,.365,-.045,.475,.265,.405,hair);
-ellipsoid(head,-.20,.445,.095,.33,.205,.315,hairHi);
-ellipsoid(head,.12,.485,.065,.34,.215,.315,hair);
-ellipsoid(head,-.365,.30,.015,.145,.235,.205,hair);
-ellipsoid(head,.345,.30,.015,.145,.205,.205,hair);
-// Swept, layered front fringe with a high, softly curved silhouette.
-for(let i=0;i<7;i++){
- const x=-.31+i*.105;
- const lock=ellipsoid(head,x,.545+Math.sin(i*.62)*.045,.205,.105,.145,.19,i%2?hair:hairHi);
- lock.rotation.z=-.38+i*.115;
+function particle(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+function drawTopic(ms){const {w,h}=fitCanvas(topicCanvas,vctx),c=vctx,t=elapsed;c.clearRect(0,0,w,h);const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#102b4b");bg.addColorStop(1,"#1d5680");c.fillStyle=bg;c.fillRect(0,0,w,h);
+c.fillStyle="#dff3ff";c.font="700 16px Arial";c.fillText(topics[topic].title,20,29);
+const cx=w*.5,cy=h*.55,s=Math.min(w/640,h/360);
+if(topic==="atom"){particle(c,cx,cy,19,"#ffc66d");for(let i=0;i<3;i++){c.save();c.translate(cx,cy);c.rotate(i*Math.PI/3+t*.6);c.strokeStyle=["#76d6ff","#a9a0ff","#80e1c1"][i];c.lineWidth=2;c.beginPath();c.ellipse(0,0,90*s,32*s,0,0,Math.PI*2);c.stroke();particle(c,Math.cos(t*1.6+i*2)*90*s,Math.sin(t*1.6+i*2)*32*s,7,"#fff1a9");c.restore();}c.fillStyle="#cdeaff";c.font="12px Arial";c.fillText("Nucleus",cx+25,cy+28);c.fillText("Electrons",cx+95*s,cy-40*s);}
+else if(topic==="solar"){particle(c,cx,cy,25,"#ffca62");for(let i=0;i<5;i++){const r=(48+i*25)*s;c.strokeStyle="#7bbbe5";c.lineWidth=1;c.beginPath();c.ellipse(cx,cy,r,r*.48,0,0,Math.PI*2);c.stroke();const a=t*(.5-i*.045)+i*1.3;particle(c,cx+Math.cos(a)*r,cy+Math.sin(a)*r*.48,5+i*.7,["#8ee4ff","#c3b1ff","#8fdaa9","#e7b58a","#b5c6d9"][i]);}}
+else if(topic==="photosynthesis"){rr(c,cx-105*s,cy-48*s,210*s,100*s,45,"#277a53");c.strokeStyle="#a6e5a9";c.lineWidth=3;c.beginPath();c.moveTo(cx-80*s,cy+35*s);c.quadraticCurveTo(cx,cy-35*s,cx+85*s,cy-5*s);c.stroke();for(let i=0;i<7;i++){particle(c,cx-70*s+i*22*s,cy+Math.sin(i)*20*s,4,"#c7f6a8");}c.fillStyle="#ffe17c";c.beginPath();c.arc(cx-140*s,cy-75*s,19*s,0,7);c.fill();for(let i=0;i<4;i++){const x=cx-130*s+i*80*s;particle(c,x,cy-100*s+Math.sin(t*2+i)*8,5,"#9eeaff");}c.fillStyle="#e6f7ff";c.font="12px Arial";c.fillText("SUNLIGHT",cx-170*s,cy-110*s);c.fillText("CO₂ + WATER → GLUCOSE + O₂",cx-125*s,cy+88*s);}
+else if(topic==="circuit"){c.strokeStyle="#a9ddff";c.lineWidth=5;c.beginPath();c.moveTo(cx-120*s,cy-60*s);c.lineTo(cx+100*s,cy-60*s);c.lineTo(cx+100*s,cy+70*s);c.lineTo(cx-120*s,cy+70*s);c.closePath();c.stroke();rr(c,cx-150*s,cy-35*s,30*s,80*s,5,"#d49a48");c.fillStyle="#fff";c.font="12px Arial";c.fillText("+",cx-141*s,cy-12*s);c.fillText("−",cx-141*s,cy+18*s);particle(c,cx+100*s,cy-60*s,15,"#ffdc79");c.strokeStyle="#fff1a8";c.lineWidth=2;c.beginPath();c.moveTo(cx-105*s,cy-60*s);c.lineTo(cx+100*s,cy-60*s);c.stroke();for(let i=0;i<5;i++)particle(c,cx-90*s+((t*55+i*42)%180)*s,cy-60*s,4,"#fff4a6");c.fillStyle="#dff3ff";c.font="12px Arial";c.fillText("CELL",cx-175*s,cy+70*s);c.fillText("BULB",cx+120*s,cy-55*s);}
+else if(topic==="pythagoras"){const ax=cx-100*s,ay=cy+65*s,bx=cx-100*s,by=cy-65*s,cx2=cx+75*s,cy2=cy+65*s;c.fillStyle="#438fc3";c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.closePath();c.fill();c.strokeStyle="#fff";c.lineWidth=3;c.stroke();rr(c,ax,ay-40*s,80*s,80*s,3,"#55a8d6");c.fillStyle="#fff";c.font="bold 16px Arial";c.fillText("a² + b² = c²",cx-65*s,cy+105*s);c.fillText("a",cx-120*s,cy);c.fillText("b",cx-15*s,cy+84*s);c.fillText("c",cx+3*s,cy-5*s);}
+else if(topic==="density"){rr(c,cx-100*s,cy-90*s,200*s,180*s,15,"#79c6ed55");c.fillStyle="#6bc4ed88";c.fillRect(cx-95*s,cy-10*s,190*s,95*s);rr(c,cx-65*s,cy-62*s,45*s,45*s,5,"#eabf76");rr(c,cx+20*s,cy-62*s,45*s,45*s,5,"#8799b4");c.fillStyle="#fff";c.font="12px Arial";c.fillText("Lower density",cx-90*s,cy+115*s);c.fillText("Higher density",cx+15*s,cy+115*s);c.strokeStyle="#d7f4ff";c.lineWidth=2;c.beginPath();c.moveTo(cx-42*s,cy-10*s);c.lineTo(cx-42*s,cy+25*s+Math.sin(t*2)*4);c.moveTo(cx+42*s,cy-10*s);c.lineTo(cx+42*s,cy+55*s);c.stroke();}
+if(videoKind==="experiment"){c.fillStyle="#ffdf8a";c.font="700 11px Arial";c.fillText("VISUAL EXPERIMENT DEMO",18,h-17);}else{c.fillStyle="#a9dcff";c.font="11px Arial";c.fillText("CONCEPT ANIMATION",18,h-17);}
 }
-const swept=ellipsoid(head,.12,.615,-.005,.30,.13,.25,hair);
-swept.rotation.z=-.18;
-
-// Legs and shoes.
-const legs=[];
-for(const s of [-1,1]){
- const leg=new THREE.Group();leg.position.set(s*.23,1.15,0);rig.add(leg);
- const thigh=add(new THREE.Mesh(new THREE.CapsuleGeometry(.145,.48,5,16),trousers),0,-.25,0,leg);
- const shoe=ellipsoid(leg,0,-.73,.14,.19,.105,.31,shoeMat);
- const sole=roundedBox(leg,0,-.80,.15,.35,.045,.53,mat(0x080d16,.5),.02);
- legs.push(leg);
-}
-
-// Shoulder pivots, upper arms, elbows, forearms, palms and fingers.
-const arms=[];
-for(const s of [-1,1]){
- const shoulder=new THREE.Group();shoulder.position.set(s*.49,2.14,0);rig.add(shoulder);
- const upper=add(new THREE.Mesh(new THREE.CapsuleGeometry(.13,.43,5,16),navy),s*.025,-.31,0,shoulder);
- const elbow=new THREE.Group();elbow.position.set(s*.04,-.58,.015);shoulder.add(elbow);
- add(new THREE.Mesh(new THREE.SphereGeometry(.135,20,16),navyLight),0,0,0,elbow);
- const fore=add(new THREE.Mesh(new THREE.CapsuleGeometry(.105,.40,5,16),navyLight),s*.015,-.28,.025,elbow);
- const cuff=add(new THREE.Mesh(new THREE.CylinderGeometry(.108,.108,.09,20),shirt),s*.015,-.49,.025,elbow);cuff.rotation.z=s*.04;
- const hand=new THREE.Group();hand.position.set(s*.015,-.57,.04);elbow.add(hand);
- ellipsoid(hand,0,-.045,.015,.105,.13,.09,skinLight);
- for(let i=0;i<4;i++)ellipsoid(hand,(i-1.5)*.045,-.16,.025,.025,.09,.028,skin);
- ellipsoid(hand,s*.11,-.07,.025,.035,.075,.035,skin);
- arms.push({shoulder,elbow,hand,side:s});
-}
-
-// Classroom board with a bright framed display.
-const board=new THREE.Group();board.position.set(1.9,2.25,-3.1);scene.add(board);
-roundedBox(board,0,0,0,6.8,3.8,.16,mat(0x203e64,.32,.3),.08);
-roundedBox(board,0,0,.1,6.55,3.55,.035,mat(0x102c4c,.4,.2),.035);
-const frame=mat(0x9bcfff,.3,.65);
-for(const [x,y,w,h] of [[0,1.83,6.7,.035],[0,-1.83,6.7,.035],[-3.35,0,.035,3.7],[3.35,0,.035,3.7]])roundedBox(board,x,y,.13,w,h,.045,frame,.01);
-const boardText=(text,x,y,size=0.24,color="#d8f2ff")=>{const c=document.createElement("canvas");c.width=1024;c.height=180;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.font="700 64px Arial";ctx.fillStyle=color;ctx.fillText(text,20,110);const tex=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size*4.4,size*.8),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));add(mesh,x,y,.145,board);};
-boardText("SCIENCE  •  MATHEMATICS",-2.8,1.15,.2);
-boardText("Explore. Understand. Imagine.",-2.8,.7,.17,"#9dd7ff");
-const atom=new THREE.Group();atom.position.set(3.7,2.4,-2.7);scene.add(atom);
-ellipsoid(atom,0,0,0,.18,.18,.18,mat(0xffc36a,.3,.2));
-for(let i=0;i<3;i++){const o=new THREE.Mesh(new THREE.TorusGeometry(.65,.018,10,80),new THREE.MeshBasicMaterial({color:[0x9be7ff,0x79b8ff,0xb4a2ff][i]}));o.rotation.set(i*.9,i*1.05,0);atom.add(o);const e=ellipsoid(atom,.65,0,0,.07,.07,.07,mat(0xffdc8b));e.position.applyEuler(o.rotation);}
-const cube=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.72),new THREE.MeshStandardMaterial({color:0x929bff,wireframe:true}));add(cube,4.0,1.0,-2.6);
-const orb=ellipsoid(scene,3.1,1.25,-1.7,.38,.38,.38,mat(0x50c5ff,.25,.18));
-const ring=new THREE.Mesh(new THREE.TorusGeometry(.56,.018,8,80),new THREE.MeshBasicMaterial({color:0xa9eaff}));add(ring,3.1,1.25,-1.7);ring.rotation.x=1.1;
-
-const status=document.querySelector(".teacher small");
-let speaking=false,talkPulse=0,lastFrame=0,blink=0,nextBlink=2.5;
-const eyes=head.children.filter(o=>o.geometry&&o.geometry.type==="SphereGeometry").slice(0,0);
-const eyeWhites=[];
-head.traverse(o=>{if(o.isMesh&&o.geometry.type==="SphereGeometry"&&Math.abs(o.position.x)>.1&&o.position.y>.02&&o.position.y<.12&&o.position.z>.3)eyeWhites.push(o);});
-function animate(ms){
- requestAnimationFrame(animate);const t=ms*.001,dt=Math.min((ms-lastFrame)/1000,.05);lastFrame=ms;
- atom.rotation.y=t*.45;cube.rotation.x=t*.42;cube.rotation.y=t*.58;orb.position.y=1.25+Math.sin(t*1.5)*.14;ring.rotation.z=t*.55;
- rig.position.y=Math.sin(t*1.8)*.025;torso.rotation.z=Math.sin(t*.65)*.018;head.rotation.y=Math.sin(t*.55)*.055;head.rotation.x=Math.sin(t*.9)*.018 + (speaking?Math.sin(t*2.1)*.012:0);
- if(speaking){talkPulse=.45+.55*Math.abs(Math.sin(t*10)+.35*Math.sin(t*16));}else talkPulse+=(0-talkPulse)*Math.min(dt*8,1);
- mouth.scale.y=.55+talkPulse*2.3;
- if(t>nextBlink){blink=1;nextBlink=t+2.4+Math.random()*3;}
- if(blink>0){const k=Math.min(blink*9,1);eyeWhites.forEach(e=>e.scale.y=.043*(1-k*.85));blink-=dt;if(blink<=0)eyeWhites.forEach(e=>e.scale.y=.043);}
- arms.forEach(({shoulder,elbow,side})=>{
-  if(speaking){shoulder.rotation.z=side<0?-.58+Math.sin(t*3.4)*.16:.24+Math.sin(t*2.8+1)*.12;shoulder.rotation.x=-.22+Math.sin(t*3)*.12;elbow.rotation.z=side<0?-.35+Math.sin(t*4)*.13:.5+Math.sin(t*3.5)*.15;}
-  else{shoulder.rotation.z=(side<0?-.12:.12)+Math.sin(t*1.35+side)*.035;shoulder.rotation.x=Math.sin(t*.8+side)*.025;elbow.rotation.z=side<0?-.08:.08;}
- });
- controls.update();renderer.render(scene,camera);
-}
-requestAnimationFrame(animate);
-const resizeScene=()=>{const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
-if("ResizeObserver" in window)new ResizeObserver(resizeScene).observe(host);else window.addEventListener("resize",resizeScene);
-
-const API="https://nexgpt-api.bhagyalakshmi41419.workers.dev",chat=document.querySelector("#chat"),form=document.querySelector("#form"),input=document.querySelector("#question");let voice=true;
-function deviceId(){let id=localStorage.getItem("nexgpt_device_id");if(!id||!/^[a-f0-9-]{36}$/i.test(id)){id=crypto.randomUUID();localStorage.setItem("nexgpt_device_id",id);}return id;}
+function render(ms){drawTeacher(ms);if(playing){elapsed+=(ms-last)/1000;if(elapsed>18){elapsed=18;playing=false;$("#video-state").textContent="Lesson animation complete";}}last=ms;drawTopic(ms);raf=requestAnimationFrame(render);}
+function setTopic(v){topic=v;elapsed=0;$("#video-caption").textContent=topics[topic].title+" · "+topics[topic].caption;drawTopic(performance.now());}
+function play(){playing=true;last=performance.now();$("#video-state").textContent=videoKind==="experiment"?"Experiment demonstration playing":"Concept lesson playing";$("#teacher-status").textContent="Explaining "+topics[topic].title.toLowerCase();}
+$("#video-topic").addEventListener("change",e=>setTopic(e.target.value));$("#video-type").addEventListener("change",e=>{videoKind=e.target.value;drawTopic(performance.now());$("#video-state").textContent=videoKind==="experiment"?"Experiment demonstration selected":"Concept animation selected";});
+$("#play-video").onclick=play;$("#pause-video").onclick=()=>{playing=false;$("#video-state").textContent="Paused";$("#teacher-status").textContent="Ready to teach";};$("#restart-video").onclick=()=>{elapsed=0;play();};
+$("#narrate-video").onclick=()=>{if(!("speechSynthesis"in window)){message("Himakarthik","Speech is not supported in this browser.");return;}speechSynthesis.cancel();const d=topics[topic],txt=videoKind==="experiment"?d.experiment:d.narration;const u=new SpeechSynthesisUtterance(d.title+". "+txt);u.lang="en-IN";u.rate=.94;u.onstart=()=>{$("#teacher-status").textContent="Speaking about "+d.title.toLowerCase();teacherSpeaking=true;};u.onend=()=>{teacherSpeaking=false;$("#teacher-status").textContent="Ready to teach";};speechSynthesis.speak(u);};
+document.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>{$("#video-topic").value=b.dataset.topic;setTopic(b.dataset.topic);document.querySelector(".video-studio").scrollIntoView({behavior:"smooth",block:"center"});play();});
+const API="https://nexgpt-api.bhagyalakshmi41419.workers.dev",chat=$("#chat"),form=$("#form"),input=$("#question");function deviceId(){try{let id=localStorage.getItem("nexgpt_device_id");if(!id||!/^[a-f0-9-]{36}$/i.test(id)){id=crypto.randomUUID();localStorage.setItem("nexgpt_device_id",id);}return id;}catch(e){return "web-classroom-session";}}
 function message(who,text){const d=document.createElement("div");d.className="msg";const b=document.createElement("b"),p=document.createElement("p");b.textContent=who;p.textContent=text;d.append(b,p);chat.append(d);chat.scrollTop=chat.scrollHeight;return d;}
-async function ask(q){
- message("You",q);const loading=message("Himakarthik","Preparing your explanation…");speaking=true;if(status)status.textContent="Teaching in progress";
- try{
-  const mode=document.querySelector("#subject").value,level=document.querySelector("#level").value,subject=mode==="math"?"Mathematics":"Science";
-  const prompt="You are Himakarthik, a friendly virtual teacher in NexGPT. Teach "+subject+" at "+level+" level. Explain clearly in simple language, step by step, give one real-world example, describe diagrams verbally, and end with one short practice question. Question: "+q;
-  const response=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientId:deviceId(),messages:[{role:"user",content:prompt}],webSearch:false,mode})});
-  const data=await response.json();if(!response.ok||!data.reply)throw new Error(data.detail||data.error||"AI service unavailable");
-  loading.querySelector("p").textContent=data.reply;
-  if(voice&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(data.reply);u.lang="en-IN";u.rate=.94;u.pitch=1.02;u.onboundary=()=>{talkPulse=1;};u.onend=()=>{speaking=false;if(status)status.textContent="Ready for your next question";};u.onerror=()=>{speaking=false;if(status)status.textContent="Ready for your next question";};speechSynthesis.speak(u);}
-  else{speaking=false;if(status)status.textContent="Ready for your next question";}
- }catch(e){loading.querySelector("p").textContent="I couldn't connect to the AI teacher: "+e.message;speaking=false;if(status)status.textContent="Connection issue — try again";}
-}
+async function ask(q){message("You",q);const loading=message("Himakarthik","Preparing your explanation…");teacherSpeaking=true;$("#teacher-status").textContent="Teaching in progress";try{const mode=$("#subject").value,level=$("#level").value,subject=mode==="math"?"Mathematics":"Science",prompt="You are Himakarthik, a friendly virtual teacher in NexGPT. Teach "+subject+" at "+level+" level. Explain clearly in simple language, step by step, give one real-world example, describe diagrams verbally, and end with one short practice question. Question: "+q;const response=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientId:deviceId(),messages:[{role:"user",content:prompt}],webSearch:false,mode})});const data=await response.json();if(!response.ok||!data.reply)throw new Error(data.detail||data.error||"AI service unavailable");loading.querySelector("p").textContent=data.reply;if(voice&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(data.reply);u.lang="en-IN";u.rate=.94;u.onend=()=>{teacherSpeaking=false;$("#teacher-status").textContent="Ready to teach";};u.onerror=()=>{teacherSpeaking=false;};speechSynthesis.speak(u);}else{teacherSpeaking=false;$("#teacher-status").textContent="Ready to teach";}}catch(e){loading.querySelector("p").textContent="I couldn't connect to the AI teacher: "+e.message;teacherSpeaking=false;$("#teacher-status").textContent="Connection issue — try again";}}
 form.onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(q){input.value="";ask(q);}};
-document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{document.querySelector("#subject").value=b.dataset.mode;ask(b.dataset.q);});
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-document.querySelector("#mic").onclick=()=>{if(!Recognition){message("Himakarthik","Voice input is not supported in this browser. Type your question instead.");return;}const r=new Recognition();r.lang="en-IN";r.onresult=e=>{input.value=e.results[0][0].transcript;input.focus();};r.onerror=()=>message("Himakarthik","I couldn't hear that clearly. Please try again or type your question.");r.start();};
-document.querySelector("#speak").onclick=()=>{voice=!voice;document.querySelector("#speak").textContent=voice?"🔊 Voice replies on":"🔇 Voice replies off";if(!voice&&"speechSynthesis"in window){speechSynthesis.cancel();speaking=false;}};
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;$("#mic").onclick=()=>{if(!Recognition){message("Himakarthik","Voice input is not supported in this browser. Type your question instead.");return;}const r=new Recognition();r.lang="en-IN";r.onresult=e=>{input.value=e.results[0][0].transcript;input.focus();};r.onerror=()=>message("Himakarthik","I couldn't hear that clearly. Please try again or type your question.");r.start();};$("#speak").onclick=()=>{voice=!voice;$("#speak").textContent=voice?"🔊 Voice replies on":"🔇 Voice replies off";if(!voice&&"speechSynthesis"in window)speechSynthesis.cancel();};
+setTopic("atom");render(0);window.addEventListener("resize",()=>{drawTeacher(performance.now());drawTopic(performance.now());});window.addEventListener("beforeunload",()=>{cancelAnimationFrame(raf);if("speechSynthesis"in window)speechSynthesis.cancel();});
+})();
