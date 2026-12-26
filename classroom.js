@@ -51,14 +51,16 @@ for(let y=1.42;y<2.02;y+=.2)ellipsoid(torso,0,y,.29,.025,.025,.018,tieMat);
 // Neck and head: facial proportions, ears, eyes, brows, nose, smile and animated mouth.
 const neck=add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.28,24),skin),0,2.38,0,rig);
 const head=new THREE.Group();head.position.set(0,2.93,.025);rig.add(head);
-ellipsoid(head,0,0,0,.43,.53,.38,skin);
+ellipsoid(head,0,-.025,0,.405,.515,.365,skin);
+// Slightly tapered lower face for a closer, slimmer stylized likeness.
+const jaw=ellipsoid(head,0,-.19,.035,.355,.30,.335,skin);
 for(const s of [-1,1]){
  ellipsoid(head,s*.405,-.04,-.005,.09,.14,.085,skinLight);
  ellipsoid(head,s*.15,.07,.322,.078,.062,.035,mat(0xf7f6ef,.3));
  ellipsoid(head,s*.15,.07,.354,.036,.043,.02,mat(0x34251f,.25));
  ellipsoid(head,s*.15,.07,.371,.018,.027,.012,mat(0x111827,.2));
  ellipsoid(head,s*.15,.088,.384,.009,.01,.008,mat(0xffffff,.2));
- const brow=roundedBox(head,s*.15,.19,.326,.17,.045,.055,hair,.02);brow.rotation.z=s*.08;
+ const brow=roundedBox(head,s*.15,.19,.326,.19,.052,.06,hair,.02);brow.rotation.z=s*.08;
 }
 ellipsoid(head,0,-.03,.375,.07,.095,.075,skinLight);
 ellipsoid(head,0,-.105,.36,.05,.035,.045,skin);
@@ -66,15 +68,19 @@ const mouth=new THREE.Group();mouth.position.set(0,-.245,.355);head.add(mouth);
 const mouthOuter=ellipsoid(mouth,0,0,0,.105,.035,.025,mat(0x552c2b,.45));
 ellipsoid(mouth,0,-.006,.018,.068,.012,.012,mat(0xe9a3a0,.5));
 // Hair cap and separate swept locks create a soft, voluminous silhouette.
-ellipsoid(head,0,.36,-.035,.46,.25,.405,hair);
-ellipsoid(head,-.18,.43,.11,.30,.18,.30,hairHi);
-ellipsoid(head,.13,.47,.07,.31,.20,.30,hair);
-ellipsoid(head,-.34,.29,.015,.14,.22,.20,hair);
-ellipsoid(head,.33,.29,.015,.14,.19,.20,hair);
-for(let i=0;i<5;i++){
- const lock=ellipsoid(head,-.27+i*.13,.52+Math.sin(i*.8)*.035,.19,.10,.12,.18,i%2?hair:hairHi);
- lock.rotation.z=-.25+i*.12;
+ellipsoid(head,0,.365,-.045,.475,.265,.405,hair);
+ellipsoid(head,-.20,.445,.095,.33,.205,.315,hairHi);
+ellipsoid(head,.12,.485,.065,.34,.215,.315,hair);
+ellipsoid(head,-.365,.30,.015,.145,.235,.205,hair);
+ellipsoid(head,.345,.30,.015,.145,.205,.205,hair);
+// Swept, layered front fringe with a high, softly curved silhouette.
+for(let i=0;i<7;i++){
+ const x=-.31+i*.105;
+ const lock=ellipsoid(head,x,.545+Math.sin(i*.62)*.045,.205,.105,.145,.19,i%2?hair:hairHi);
+ lock.rotation.z=-.38+i*.115;
 }
+const swept=ellipsoid(head,.12,.615,-.005,.30,.13,.25,hair);
+swept.rotation.z=-.18;
 
 // Legs and shoes.
 const legs=[];
@@ -126,7 +132,7 @@ head.traverse(o=>{if(o.isMesh&&o.geometry.type==="SphereGeometry"&&Math.abs(o.po
 function animate(ms){
  requestAnimationFrame(animate);const t=ms*.001,dt=Math.min((ms-lastFrame)/1000,.05);lastFrame=ms;
  atom.rotation.y=t*.45;cube.rotation.x=t*.42;cube.rotation.y=t*.58;orb.position.y=1.25+Math.sin(t*1.5)*.14;ring.rotation.z=t*.55;
- rig.position.y=Math.sin(t*1.8)*.025;torso.rotation.z=Math.sin(t*.65)*.018;head.rotation.y=Math.sin(t*.55)*.055;head.rotation.x=Math.sin(t*.9)*.018;
+ rig.position.y=Math.sin(t*1.8)*.025;torso.rotation.z=Math.sin(t*.65)*.018;head.rotation.y=Math.sin(t*.55)*.055;head.rotation.x=Math.sin(t*.9)*.018 + (speaking?Math.sin(t*2.1)*.012:0);
  if(speaking){talkPulse=.45+.55*Math.abs(Math.sin(t*10)+.35*Math.sin(t*16));}else talkPulse+=(0-talkPulse)*Math.min(dt*8,1);
  mouth.scale.y=.55+talkPulse*2.3;
  if(t>nextBlink){blink=1;nextBlink=t+2.4+Math.random()*3;}
