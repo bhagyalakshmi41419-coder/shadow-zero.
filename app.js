@@ -18,7 +18,7 @@ async function send(){
  try{
   const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:c.messages.slice(-16).map(m=>({role:m.role,content:m.text})),webSearch})});
   const data=await response.json();if(!response.ok||!data.reply)throw new Error(data.detail||data.error||"The AI service did not return a reply.");
-  loading.textContent=data.reply;c.messages.push({role:"assistant",text:data.reply});save();
+  loading.textContent=data.reply;if(Array.isArray(data.sources)&&data.sources.length){const list=document.createElement("div");list.className="source-list";const heading=document.createElement("div");heading.className="source-heading";heading.textContent="Web sources";list.append(heading);data.sources.forEach((source,i)=>{const a=document.createElement("a");a.className="source-link";a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=(i+1)+". "+source.title;list.append(a)});loading.append(list)}c.messages.push({role:"assistant",text:data.reply});save();
  }catch(err){const message="Sorry — NexGPT couldn't reply just now. "+(err.message||"Please try again in a moment.");loading.textContent=message;c.messages.push({role:"assistant",text:message});save();toast("AI connection error")}
  finally{busy=false;sendBtn.disabled=!prompt.value.trim();conversation.scrollTop=conversation.scrollHeight}
 }
