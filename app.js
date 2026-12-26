@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 const sidebar=$("#sidebar"),backdrop=$("#sidebarBackdrop"),prompt=$("#prompt"),conversation=$("#conversation"),welcome=$("#welcome"),historyList=$("#historyList"),sendBtn=$("#sendBtn");
 const API_URL="https://nexgpt-api.bhagyalakshmi41419.workers.dev/chat";
-let chats=JSON.parse(localStorage.getItem("nexgpt_chats")||"[]"),activeId=null,busy=false;
+let chats=JSON.parse(localStorage.getItem("nexgpt_chats")||"[]"),activeId=null,busy=false,webSearch=false;
 if(window.matchMedia("(max-width:760px)").matches)sidebar.classList.add("closed");
 function closeSidebar(){sidebar.classList.add("closed");backdrop.classList.remove("visible")}
 function openSidebar(){sidebar.classList.remove("closed");backdrop.classList.add("visible")}
@@ -16,7 +16,7 @@ async function send(){
  if(!activeId){activeId=String(Date.now());chats.push({id:activeId,title:text.slice(0,42),messages:[]})}
  const c=chats.find(x=>x.id===activeId);c.messages.push({role:"user",text});addMessage("user",text);welcome.style.display="none";conversation.classList.add("visible");prompt.value="";prompt.style.height="auto";busy=true;sendBtn.disabled=true;const loading=addMessage("assistant","Thinking…");save();
  try{
-  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:c.messages.slice(-16).map(m=>({role:m.role,content:m.text}))})});
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:c.messages.slice(-16).map(m=>({role:m.role,content:m.text})),webSearch})});
   const data=await response.json();if(!response.ok||!data.reply)throw new Error(data.detail||data.error||"The AI service did not return a reply.");
   loading.textContent=data.reply;c.messages.push({role:"assistant",text:data.reply});save();
  }catch(err){const message="Sorry — NexGPT couldn't reply just now. "+(err.message||"Please try again in a moment.");loading.textContent=message;c.messages.push({role:"assistant",text:message});save();toast("AI connection error")}
@@ -27,7 +27,7 @@ prompt.addEventListener("input",()=>{prompt.style.height="auto";prompt.style.hei
 prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 $("#collapseBtn").onclick=closeSidebar;backdrop.onclick=closeSidebar;$("#menuBtn").onclick=()=>sidebar.classList.contains("closed")?openSidebar():closeSidebar();document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar()});
 $("#shareBtn").onclick=()=>{if(navigator.share)navigator.share({title:"NexGPT",url:location.href}).catch(()=>{});else{navigator.clipboard?.writeText(location.href);toast("Link copied")}};
-$("#attachBtn").onclick=()=>toast("File uploads will be enabled in a future update.");$("#toolsBtn").onclick=()=>toast("More tools are coming soon.");$("#modelPicker").onclick=()=>toast("NexGPT model selection is coming soon.");$("#upgradeBtn").onclick=()=>toast("More NexGPT features are coming soon.");$("#profileBtn").onclick=()=>toast("Personal workspace");$("#moreBtn").onclick=()=>toast("More options coming soon.");
+$("#webSearchBtn").onclick=()=>{webSearch=!webSearch;const b=$("#webSearchBtn");b.classList.toggle("active",webSearch);b.setAttribute("aria-pressed",String(webSearch));toast(webSearch?"Web search enabled for your next messages":"Web search turned off")};$("#attachBtn").onclick=()=>toast("File uploads will be enabled in a future update.");$("#toolsBtn").onclick=()=>toast("More tools are coming soon.");$("#modelPicker").onclick=()=>toast("NexGPT model selection is coming soon.");$("#upgradeBtn").onclick=()=>toast("More NexGPT features are coming soon.");$("#profileBtn").onclick=()=>toast("Personal workspace");$("#moreBtn").onclick=()=>toast("More options coming soon.");
 document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));b.classList.add("active");if(b.dataset.view!=="chat")toast(b.textContent.trim()+" is coming soon.");else newChat()});
 renderHistory();sendBtn.disabled=true;
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
