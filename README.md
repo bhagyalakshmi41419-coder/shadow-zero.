@@ -1,21 +1,27 @@
-# NexGPT
+# NexGPT 2.0
 
-A ChatGPT-inspired, independently branded AI chat interface built as a responsive website and installable PWA.
+NexGPT is an independently branded AI workspace built as a responsive website and installable PWA.
 
-## Current status
-- Responsive chat interface and sidebar
-- Local browser chat history
-- PWA manifest, icon and service worker
-- AI backend is **not connected yet**. The frontend deliberately does not contain an API key.
+## Current capabilities
+- Chat interface with local browser chat history
+- Cloudflare Workers AI fallback model
+- Optional OpenAI Responses API integration when an account owner configures a server-side secret
+- Web search fallback using public RSS/search providers
+- Image generation endpoint using Cloudflare Workers AI FLUX.1 schnell
+- Study, coding, research, translation, math, creative writing, presentation, document, diagram and video-storyboard modes
+- PDF text extraction (up to 35 pages / 22,000 characters), plus TXT, MD and CSV attachments
+- Read-aloud, voice input, Mermaid diagram preview, document export and PowerPoint export
+- PWA install support
 
-## Run locally
-Serve this directory with any static HTTP server. For example:
-`python -m http.server 8000`
+## Important limits
+- OpenAI API key is not currently configured. The active chat engine is Cloudflare Workers AI.
+- OpenAI API billing is separate from a ChatGPT subscription. A project owner must configure any API key as a Worker secret; never put it in browser code or GitHub.
+- Web search uses public search/RSS providers and may fail or return incomplete results.
+- PDF extraction reads embedded text; scanned-image OCR is not implemented.
+- Video mode creates a storyboard, not a rendered video.
+- Chat history is stored in the current browser only. Cross-device accounts and cloud sync are not implemented.
+- Usage is subject to provider limits and may incur costs. Unlimited usage is not promised.
+- This project is not a copy of GPT-6 or its private model weights, infrastructure or training.
 
-## Next steps
-1. Deploy the static app to a hosting provider.
-2. Add a server-side AI endpoint and secure provider credentials.
-3. Connect web search, file uploads and image generation through supported providers.
-4. Test the complete experience before announcing launch.
-
-AI usage is subject to provider limits and costs; unlimited usage cannot be promised.
+## Deploy
+The frontend is hosted separately from the API Worker. Update the static site from this repository and deploy the Worker source through Cloudflare. Test chat, search, image generation and PWA installation after each deployment.
