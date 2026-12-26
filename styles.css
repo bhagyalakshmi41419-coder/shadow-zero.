@@ -60,3 +60,4 @@ textarea{font-size:16px!important}
 .generated-image{display:block;width:min(100%,560px);height:auto;border-radius:14px;margin-top:12px;border:1px solid #e8e8e8}
 .image-not-saved{font-size:12px;color:#888;margin-top:8px}
 @media(max-width:760px){.image-gen-btn span{display:inline!important}.tool-left{gap:3px}.tool-btn{font-size:11px;padding:7px 6px}}
+\n.mode-picker{max-width:105px;border:1px solid #e8e8e8;background:#fff;border-radius:8px;padding:7px 5px;color:#555;font:11px "DM Sans",sans-serif;outline:none}.tool-btn.active{background:#eaf1ff;color:#2456b7;border:1px solid #cbdcff}@media(max-width:760px){.mode-picker{max-width:82px;padding:6px 2px;font-size:10px}.tool-left{gap:3px}.tool-btn span{display:inline!important}}\n
