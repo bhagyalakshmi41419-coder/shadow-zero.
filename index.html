@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff"><meta name="description" content="NexGPT — your AI workspace.">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css"><title>NexGPT</title>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <a class="brand" href="/" aria-label="NexGPT home"><span class="brand-mark">N</span><span>NexGPT</span></a>
+      <button class="icon-btn collapse-btn" id="collapseBtn" title="Close sidebar" aria-label="Close sidebar">‹</button>
+    </div>
+    <button class="new-chat" id="newChat"><span class="plus">＋</span> New chat <kbd>Ctrl K</kbd></button>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="chat"><span class="nav-icon">✳</span> Chat</button>
+      <button class="nav-item" data-view="search"><span class="nav-icon">⌕</span> Explore GPTs</button>
+      <button class="nav-item" data-view="library"><span class="nav-icon">▤</span> Library</button>
+    </nav>
+    <div class="history-heading">Recent</div>
+    <div class="history-list" id="historyList"><div class="history-empty">Your recent chats will appear here.</div></div>
+    <div class="sidebar-bottom">
+      <button class="upgrade-card" id="upgradeBtn"><span class="upgrade-icon">✧</span><span><b>Explore NexGPT</b><small>Make the most of AI</small></span><span class="chevron">›</span></button>
+      <button class="profile" id="profileBtn"><span class="avatar">H</span><span class="profile-text"><b>Himakarthik</b><small>Personal workspace</small></span><span class="dots">•••</span></button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left"><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar">☰</button><span class="mobile-brand">NexGPT</span><button class="model-picker" id="modelPicker">NexGPT <span class="model-tag">Preview</span><span class="down">⌄</span></button></div>
+      <div class="top-actions"><button class="share-btn" id="shareBtn">↗ <span>Share</span></button><button class="icon-btn" id="moreBtn" aria-label="More options">•••</button></div>
+    </header>
+    <section class="welcome" id="welcome">
+      <div class="welcome-mark">N</div>
+      <h1>What can I help with?</h1>
+      <p>Ask anything. Explore ideas. Get things done.</p>
+    </section>
+    <section class="conversation" id="conversation" aria-live="polite"></section>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Message NexGPT" aria-label="Message NexGPT"></textarea>
+        <div class="composer-tools">
+          <div class="tool-left"><button class="tool-btn" id="attachBtn" title="Attach files">＋ <span>Attach</span></button><button class="tool-btn" id="toolsBtn">✧ <span>Tools</span><span class="down">⌄</span></button></div>
+          <div class="tool-right"><span class="model-note">AI can make mistakes. Check important info.</span><button class="send-btn" id="sendBtn" aria-label="Send message">↑</button></div>
+        </div>
+      </div>
+      <div class="composer-foot">NexGPT can make mistakes. Verify important information.</div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js" defer></script>
+</body></html>
