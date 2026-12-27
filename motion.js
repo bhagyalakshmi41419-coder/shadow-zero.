@@ -29,7 +29,7 @@
         if(p.x<-12)p.x=width+12;if(p.x>width+12)p.x=-12;
         if(p.y<-12)p.y=height+12;if(p.y>height+12)p.y=-12;
         const dx=p.x-pointer.x,dy=p.y-pointer.y,dist=Math.hypot(dx,dy);
-        if(dist<115){p.x+=dx/dist*.10;p.y+=dy/dist*.10;}
+        if(dist<115&&dist>0){p.x+=dx/dist*.10;p.y+=dy/dist*.10;}
         ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(59,130,246,.42)';ctx.fill();
         for(let j=i+1;j<particles.length;j++){
           const q=particles[j],d=Math.hypot(p.x-q.x,p.y-q.y);
