@@ -19,7 +19,11 @@ if(topic==="generated"){
  c.fillStyle="#dff3ff";c.font="bold 16px Arial";c.fillText("AI lesson · Step "+(i+1)+"/"+generated.length,18,28);
  c.fillStyle="#68b9ef";c.fillRect(18,h-18,(w-36)*Math.min(1,t/(generated.length*5)),5);
  c.save();c.globalAlpha=Math.min(1,0.4+(t%5));rr(c,18,48,w-36,h-82,14,"#ffffff18");
- c.fillStyle="#fff";c.font="bold 16px Arial";const words=step.split(/\s+/);let line="",y=76;for(const word of words){const next=line?line+" "+word:word;if(c.measureText(next).width>w-64&&line){c.fillText(line,32,y);y+=22;line=word;if(y>h-45)break;}else line=next;}if(y<=h-45)c.fillText(line,32,y);c.restore();return;
+ const wordsForDiagram=step.replace(/[^a-zA-Z0-9 ]/g," ").split(/\s+/).filter(x=>x.length>3).slice(0,3);
+ const nodes=wordsForDiagram.length?wordsForDiagram:["Learn","Example","Review"];
+ const cy=h-78, gap=(w-72)/nodes.length;
+ for(let j=0;j<nodes.length;j++){const x=36+gap*(j+.5);if(j>0){c.strokeStyle="#8dd9ff";c.lineWidth=2;c.beginPath();c.moveTo(x-gap+18,cy);c.lineTo(x-18,cy);c.stroke();particle(c,x-gap+18+((t*32)%(Math.max(1,gap-36))),cy,3,"#fff1a9");}particle(c,x,cy,16+Math.sin(t*2+j)*2,"#4b9fd0");c.fillStyle="#fff";c.font="11px Arial";c.textAlign="center";c.fillText(nodes[j].slice(0,12),x,cy+32);c.textAlign="left";}
+ c.fillStyle="#fff";c.font="bold 16px Arial";const words=step.split(/\s+/);let line="",y=76;for(const word of words){const next=line?line+" "+word:word;if(c.measureText(next).width>w-64&&line){c.fillText(line,32,y);y+=22;line=word;if(y>h-125)break;}else line=next;}if(y<=h-125)c.fillText(line,32,y);c.restore();return;
 }
 c.fillStyle="#dff3ff";c.font="700 16px Arial";c.fillText(topics[topic].title,20,29);
 const cx=w*.5,cy=h*.55,s=Math.min(w/640,h/360);
