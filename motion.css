@@ -37,3 +37,14 @@ body[data-theme="dark"] .composer{border-color:rgba(96,165,250,.28);box-shadow:0
 @media(max-width:760px){#nex-motion-canvas{opacity:.30}.app-shell{backdrop-filter:none}.sidebar{backdrop-filter:blur(18px)}.welcome-mark::after{animation-duration:4.5s}}
 @media(hover:none){.nav-item:hover,.suggestion:hover,.hub-card:hover,.classroom-launch:hover{transform:none}.motion-glow::after{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transform:none!important}#nex-motion-canvas{display:none}.motion-reveal{opacity:1}}
+
+/* Shared motion polish for specialist workspaces */
+.hero,.learning,.workspace,.panel,.settings-panel,.content-card,.studio,.studio-panel{animation:nex-reveal .7s cubic-bezier(.2,.75,.25,1) both}
+.hero-icon,.studio-tag,.step,.secure{box-shadow:0 0 22px rgba(59,130,246,.12)}
+.workspace,.panel,.video-studio,.messages,.quick-prompts>*{transition:box-shadow .24s ease,border-color .24s ease,transform .24s ease}
+.workspace:hover,.panel:hover,.video-studio:hover{box-shadow:0 14px 34px rgba(37,99,235,.08)}
+header .brand{transition:filter .2s ease,transform .2s ease}
+header .brand:hover{filter:drop-shadow(0 0 10px rgba(59,130,246,.35));transform:translateY(-1px)}
+input,textarea,select,button{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+:where(button,a,input,textarea,select):focus-visible{outline:3px solid rgba(59,130,246,.55);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.hero,.learning,.workspace,.panel,.settings-panel,.content-card,.studio,.studio-panel{animation:none!important}}
