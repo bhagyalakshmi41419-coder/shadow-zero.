@@ -78,6 +78,8 @@
     <label class="settings-label" for="customInstructions">Custom instructions</label>
     <textarea id="customInstructions" maxlength="1200" rows="4" placeholder="Example: Explain things in simple English, use step-by-step examples, and keep answers concise."></textarea>
     <p class="settings-hint">These preferences are added to your chat requests. Keep private information out of this field.</p>
+    <label class="settings-label" for="modelPreference">AI model routing</label>
+    <select id="modelPreference"><option value="auto">Automatic (recommended)</option><option value="cloudflare">Cloudflare AI</option><option value="openai">OpenAI API (when configured)</option></select>
     <label class="settings-label" for="themeSelect">Appearance</label>
     <select id="themeSelect"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select>
     <div class="settings-status" id="modelStatus">AI engine: check status below</div>
