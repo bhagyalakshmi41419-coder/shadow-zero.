@@ -161,4 +161,5 @@ if(nexInstallButton){
   });
 }
 
+const infinityAsk=new URLSearchParams(location.search).get("ask");if(infinityAsk){prompt.value=infinityAsk;prompt.dispatchEvent(new Event("input"));prompt.focus();}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
