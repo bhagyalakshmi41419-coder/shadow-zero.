@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="description" content="Pair your phone with NexGPT using an encrypted, permission-based connection."><title>NexGPT Connect</title><link rel="stylesheet" href="/connect.css"></head>
+<body><main class="shell">
+<header><a class="brand" href="/">N<span>NexGPT</span></a><span class="secure">🔒 Encrypted peer connection</span></header>
+<section class="hero"><div class="eyebrow">NEXGPT CONNECT · PHONE COMPANION</div><h1>Connect your phone.<br><em>Stay in control.</em></h1><p>Pair this phone with NexGPT on another device using a one-time QR exchange. No account password or device access is shared.</p></section>
+<section class="panel" id="setup">
+ <div class="step-title"><span class="step">1</span><div><h2>Choose this device's role</h2><p>Open this page on both devices. Keep them nearby.</p></div></div>
+ <div class="choices"><button id="startBtn" class="choice"><b>I'm on my phone</b><small>Scan a pairing QR from your computer</small></button><button id="hostBtn" class="choice"><b>I'm on the other device</b><small>Create a one-time QR for this phone to scan</small></button></div>
+ <div class="notice">Both devices must stay on this page during pairing. QR codes contain temporary connection data and expire when you reset the session.</div>
+</section>
+<section class="panel" id="pairPanel" hidden>
+ <div class="step-title"><span class="step">2</span><div><h2 id="pairTitle">Pair devices</h2><p id="pairHelp">Follow the on-screen steps.</p></div></div>
+ <div class="qr-wrap"><div id="qrcode" aria-label="Pairing QR code"></div><div id="scanArea" hidden><video id="camera" playsinline></video><button id="scanBtn" class="secondary">Start camera scanner</button></div></div>
+ <label class="manual-label" for="signalText">Or paste pairing data manually</label><textarea id="signalText" rows="4" placeholder="Pairing data appears here, or paste it from the other device."></textarea>
+ <div class="actions"><button id="copyBtn" class="secondary">Copy pairing data</button><button id="submitSignal" class="primary">Use pairing data</button></div>
+ <p class="status" id="pairStatus" role="status">Waiting to begin…</p>
+</section>
+<section class="panel" id="permissions" hidden>
+ <div class="step-title"><span class="step">3</span><div><h2>Approve phone permissions</h2><p>Only the capabilities you enable can be requested by the paired device.</p></div></div>
+ <label class="permission"><span><b>Show approved messages</b><small>Allow NexGPT to send a message that you can review before displaying.</small></span><input type="checkbox" id="allowMessages" checked></label>
+ <label class="permission"><span><b>Share basic device status</b><small>Share online status and browser type only. No files or personal data.</small></span><input type="checkbox" id="allowStatus"></label>
+ <label class="permission"><span><b>Open links with confirmation</b><small>Ask you before opening a link sent from the other device.</small></span><input type="checkbox" id="allowLinks"></label>
+ <div class="notice">Camera is used only to scan the pairing QR. Microphone, contacts, photos, location and files are not accessed by this prototype.</div>
+ <div class="actions"><button id="savePermissions" class="primary">Save permissions</button><button id="disconnect" class="danger">Disconnect</button></div>
+</section>
+<section class="panel" id="connected" hidden>
+ <div class="connected-head"><span class="live-dot"></span><div><h2>Phone connected</h2><p id="peerLabel">Encrypted peer-to-peer session active.</p></div></div>
+ <div class="control-card"><h3>Send a message to this phone</h3><textarea id="outgoing" rows="2" maxlength="300" placeholder="Type a short message…"></textarea><button id="sendMessage" class="primary">Send for approval</button></div>
+ <div class="control-card"><h3>Incoming request</h3><p id="incomingText" class="muted">No pending requests.</p><div class="actions"><button id="approveIncoming" class="primary" disabled>Approve</button><button id="rejectIncoming" class="secondary" disabled>Reject</button></div></div>
+ <div class="actions"><button id="disconnect2" class="danger">Disconnect device</button></div>
+</section>
+<footer><a href="/">← Back to NexGPT</a><span>Pairing uses WebRTC data channels with DTLS encryption.</span></footer>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script><script src="/connect.js" defer></script></body></html>
