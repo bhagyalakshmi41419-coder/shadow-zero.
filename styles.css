@@ -92,3 +92,6 @@ textarea{font-size:16px!important}
 .message.assistant .bubble img{max-width:100%;border-radius:10px}
 .engine-status{font-size:10px;color:#aaa;margin-top:14px}
 @media(max-width:760px){.prompt-suggestions{gap:7px;margin-top:20px}.suggestion{padding:9px 10px;font-size:11px}.message.assistant .bubble{font-size:15px}.message.assistant .bubble pre{font-size:12px;padding:12px}}
+
+
+.classroom-launch{display:flex;align-items:center;gap:12px;width:min(470px,100%);margin:18px auto 12px;padding:13px 15px;border:1px solid #dbe5f5;border-radius:14px;background:linear-gradient(110deg,#f4f8ff,#fff);color:#25324a;text-align:left;text-decoration:none;box-shadow:0 5px 18px #234a7a0b}.classroom-launch:hover{border-color:#9bb9e8;box-shadow:0 7px 22px #234a7a16}.classroom-launch-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e4efff;font-size:21px;flex:0 0 40px}.classroom-launch b,.classroom-launch small{display:block}.classroom-launch b{font-size:13px;font-weight:700}.classroom-launch small{font-size:11px;color:#78869a;margin-top:4px}.classroom-launch-arrow{margin-left:auto;font-size:20px;color:#4774b9}@media(max-width:760px){.classroom-launch{margin-top:14px;padding:11px 12px}.classroom-launch small{font-size:10px}}
