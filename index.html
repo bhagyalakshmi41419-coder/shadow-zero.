@@ -72,6 +72,20 @@
     </div>
   </main>
 </div>
+<dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+  <form method="dialog" class="settings-form" id="settingsForm">
+    <div class="settings-head"><div><p class="hub-eyebrow">PERSONAL WORKSPACE</p><h2 id="settingsTitle">Settings</h2><p>Choose how NexGPT responds and looks on this device.</p></div><button class="settings-x" value="close" aria-label="Close settings">×</button></div>
+    <label class="settings-label" for="customInstructions">Custom instructions</label>
+    <textarea id="customInstructions" maxlength="1200" rows="4" placeholder="Example: Explain things in simple English, use step-by-step examples, and keep answers concise."></textarea>
+    <p class="settings-hint">These preferences are added to your chat requests. Keep private information out of this field.</p>
+    <label class="settings-label" for="themeSelect">Appearance</label>
+    <select id="themeSelect"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <div class="settings-status" id="modelStatus">AI engine: check status below</div>
+    <div class="settings-actions"><button type="button" class="settings-secondary" id="checkEngineBtn">Check AI engine</button><button type="button" class="settings-secondary" id="exportChatsBtn">Export chat history</button></div>
+    <div class="settings-actions"><button type="button" class="settings-danger" id="clearChatsBtn">Clear chat history</button><button type="button" class="settings-primary" id="saveSettingsBtn">Save settings</button></div>
+    <p class="settings-hint">Chat backup is currently linked to this browser's device ID, not a sign-in account. Custom instructions and appearance are saved on this device.</p>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js" defer></script><script src="/app.js" defer></script>
 </body></html>
