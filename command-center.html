@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081226"><meta name="description" content="NexGPT Command Center — one launchpad for learning, creating, coding and research.">
+<title>NexGPT Command Center</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/command-center.css">
+</head>
+<body class="nex-command">
+<header class="cc-top"><a class="cc-brand" href="/"><span class="cc-mark">N</span><span>NexGPT <small>COMMAND CENTER</small></span></a><div class="cc-top-actions"><a href="/">← Main chat</a><span class="cc-live"><i></i> WORKSPACE ONLINE</span></div></header>
+<main class="cc-main">
+<section class="cc-hero motion-reveal"><div class="cc-eyebrow">NEXGPT 2.0 · YOUR AI WORKSPACE</div><h1>One command center.<br><span>Infinite ways to create.</span></h1><p>Jump into a focused workspace, continue learning, or launch a new idea.</p>
+<div class="cc-search-wrap"><span>⌕</span><input id="ccSearch" type="search" placeholder="Search workspaces, tools and topics…" aria-label="Search NexGPT workspaces"><kbd>/</kbd></div>
+<div class="cc-hero-meta"><span>✦ 12+ focused workspaces</span><span>⌘ Search to find a tool</span><span>◈ Built to keep you moving</span></div></section>
+<section class="cc-section"><div class="cc-section-head"><div><div class="cc-eyebrow">YOUR WORKSPACE</div><h2>Choose your next move</h2></div><a href="/" class="cc-text-link">Open chat →</a></div>
+<div class="cc-filters" role="group" aria-label="Filter workspaces"><button class="active" data-filter="all">All</button><button data-filter="learn">Learn</button><button data-filter="create">Create</button><button data-filter="explore">Explore</button><button data-filter="special">Specialized</button></div>
+<div class="cc-grid" id="ccGrid">
+<a class="cc-card cc-feature" data-category="learn" data-search="ai coach classroom study lessons subjects tutor explain" href="/classroom.html"><span class="cc-icon">🎓</span><span class="cc-tag">LEARN</span><h3>Himakarthik AI Coach</h3><p>Explore subjects with guided explanations and classroom tools.</p><span class="cc-open">Enter workspace ↗</span></a>
+<a class="cc-card" data-category="learn" data-search="mathematics math solve equations" href="/math.html"><span class="cc-icon">∑</span><span class="cc-tag">LEARN</span><h3>Math AI</h3><p>Work through mathematical ideas and problems.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="create" data-search="coding programming computer science code" href="/coding.html"><span class="cc-icon">⌘</span><span class="cc-tag">CREATE</span><h3>Coding AI</h3><p>Build, understand and improve code.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="explore" data-search="research sources discover information" href="/research.html"><span class="cc-icon">⌕</span><span class="cc-tag">EXPLORE</span><h3>Research AI</h3><p>Investigate topics and organize evidence.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="create" data-search="creative writing poems stories ideas" href="/creative.html"><span class="cc-icon">✍</span><span class="cc-tag">CREATE</span><h3>Creative Studio</h3><p>Shape ideas into writing and creative work.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="create" data-search="presentation slides powerpoint" href="/presentation.html"><span class="cc-icon">▤</span><span class="cc-tag">CREATE</span><h3>Presentation Studio</h3><p>Turn an outline into a structured presentation.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="create" data-search="document writing files" href="/document.html"><span class="cc-icon">📝</span><span class="cc-tag">CREATE</span><h3>Document Studio</h3><p>Draft and refine useful documents.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="explore" data-search="paper analysis pdf exam paper" href="/paper-analysis.html"><span class="cc-icon">📄</span><span class="cc-tag">EXPLORE</span><h3>Paper Analysis</h3><p>Review papers and identify their key ideas.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="special" data-search="sports cricket football every sport" href="/sports.html"><span class="cc-icon">🏏</span><span class="cc-tag">SPECIALIZED</span><h3>Sports AI</h3><p>Explore sports knowledge, analysis and discussion.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="special" data-search="debate arguments speaking" href="/debate.html"><span class="cc-icon">⚖</span><span class="cc-tag">SPECIALIZED</span><h3>Debate AI</h3><p>Develop arguments and examine different viewpoints.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="special" data-search="infinity universe worlds interactive" href="/universe.html"><span class="cc-icon">✦</span><span class="cc-tag">SPECIALIZED</span><h3>NexGPT Infinity</h3><p>Travel through the connected NexGPT worlds.</p><span class="cc-open">Explore ↗</span></a>
+<a class="cc-card" data-category="special" data-search="chronoverse history timeline exploration" href="/chronoverse.html"><span class="cc-icon">⏳</span><span class="cc-tag">SPECIALIZED</span><h3>Chronoverse</h3><p>Explore history, technology and possible futures.</p><span class="cc-open">Explore ↗</span></a>
+<a class="cc-card" data-category="special" data-search="voice chat speak microphone voice assistant narration" href="/#voiceBtn"><span class="cc-icon">🎙</span><span class="cc-tag">VOICE</span><h3>Voice Intelligence</h3><p>Open the main chat and start its available Voice Chat or Read aloud controls.</p><span class="cc-open">Open voice controls ↗</span></a>
+<a class="cc-card" data-category="special" data-search="connect phone laptop secure pairing device" href="/connect.html"><span class="cc-icon">📱</span><span class="cc-tag">SPECIALIZED</span><h3>NexGPT Connect</h3><p>Explore secure, permission-based device connection.</p><span class="cc-open">Open ↗</span></a>
+<a class="cc-card" data-category="special" data-search="diagram flowchart mermaid visual" href="/?mode=diagram"><span class="cc-icon">◇</span><span class="cc-tag">SPECIALIZED</span><h3>Diagram Studio</h3><p>Use the main chat's diagram mode to create visual structures.</p><span class="cc-open">Open chat ↗</span></a>
+</div><p class="cc-empty" id="ccEmpty" hidden>No matching workspace found. Try another search.</p></section>
+<section class="cc-bottom"><div><span class="cc-eyebrow">KEEP BUILDING</span><h2>Have an idea? Start with a question.</h2><p>Use NexGPT chat to plan, explore and create your next project.</p></div><a href="/">Launch NexGPT chat <span>↗</span></a></section>
+<footer class="cc-footer">NexGPT · Learn, Create, Lead. <span><a href="/founder.html">Founder</a> · <a href="/privacy.html">Privacy</a> · <a href="/feedback.html">Feedback</a></span></footer>
+</main><script src="/motion.js" defer></script><script src="/command-center.js" defer></script></body></html>
