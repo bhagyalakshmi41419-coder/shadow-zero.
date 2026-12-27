@@ -20,12 +20,14 @@
  <label class="permission"><span><b>Show approved messages</b><small>Allow NexGPT to send a message that you can review before displaying.</small></span><input type="checkbox" id="allowMessages" checked></label>
  <label class="permission"><span><b>Share basic device status</b><small>Share online status and browser type only. No files or personal data.</small></span><input type="checkbox" id="allowStatus"></label>
  <label class="permission"><span><b>Open links with confirmation</b><small>Ask you before opening a link sent from the other device.</small></span><input type="checkbox" id="allowLinks"></label>
+ <label class="permission"><span><b>Allow app launch requests</b><small>Let the paired device ask to open WhatsApp. You must approve on this phone first.</small></span><input type="checkbox" id="allowApps"></label>
  <div class="notice">Camera is used only to scan the pairing QR. Microphone, contacts, photos, location and files are not accessed by this prototype.</div>
  <div class="actions"><button id="savePermissions" class="primary">Save permissions</button><button id="disconnect" class="danger">Disconnect</button></div>
 </section>
 <section class="panel" id="connected" hidden>
  <div class="connected-head"><span class="live-dot"></span><div><h2>Phone connected</h2><p id="peerLabel">Encrypted peer-to-peer session active.</p></div></div>
  <div class="control-card"><h3>Send a message to this phone</h3><textarea id="outgoing" rows="2" maxlength="300" placeholder="Type a short message…"></textarea><button id="sendMessage" class="primary">Send for approval</button></div>
+ <div class="control-card"><h3>Phone actions (approval required)</h3><p class="muted">The paired device can request that this phone open WhatsApp. Your phone will ask you to approve.</p><button id="requestWhatsApp" class="secondary">Ask phone to open WhatsApp</button></div>
  <div class="control-card"><h3>Incoming request</h3><p id="incomingText" class="muted">No pending requests.</p><div class="actions"><button id="approveIncoming" class="primary" disabled>Approve</button><button id="rejectIncoming" class="secondary" disabled>Reject</button></div></div>
  <div class="actions"><button id="disconnect2" class="danger">Disconnect device</button></div>
 </section>
