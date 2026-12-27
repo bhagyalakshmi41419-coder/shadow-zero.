@@ -1,0 +1,44 @@
+name: Feedback or bug report
+description: Report a NexGPT issue or suggest an improvement. Do not include private information.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: "Reports are public. Never include chat transcripts, passwords, personal contact details, school records, API keys, or private screenshots."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Report type
+      options:
+        - Bug
+        - Feature request
+        - Accessibility
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: Feature or page
+      placeholder: "For example, Voice Chat"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: false
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device (optional)
+    validations:
+      required: false
