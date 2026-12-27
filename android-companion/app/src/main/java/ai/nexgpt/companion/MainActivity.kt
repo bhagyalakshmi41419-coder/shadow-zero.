@@ -139,9 +139,29 @@ class MainActivity : ComponentActivity() {
     private inner class NexGPTBridge {
         @JavascriptInterface
         fun openWhatsApp(): String {
-            runOnUiThread { openWhatsApp() }
-            return "WhatsApp launch requested by your approval."
+            runOnUiThread { confirmOpenWhatsApp() }
+            return "Android confirmation requested."
         }
+    }
+
+    private fun confirmOpenWhatsApp() {
+        val launch = packageManager.getLaunchIntentForPackage("com.whatsapp")
+        if (launch == null) {
+            status.value = "WhatsApp is not installed or unavailable on this device."
+            return
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Open WhatsApp?")
+            .setMessage("A paired NexGPT device requested this. Open WhatsApp now?")
+            .setNegativeButton("Cancel") { dialog, _ ->
+                dialog.dismiss()
+                status.value = "WhatsApp request declined."
+            }
+            .setPositiveButton("Open") { _, _ ->
+                startActivity(launch)
+                status.value = "WhatsApp opened after your confirmation."
+            }
+            .show()
     }
 
     private fun openWhatsApp() {
