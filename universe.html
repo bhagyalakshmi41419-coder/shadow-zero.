@@ -23,6 +23,7 @@
 <a class="world world-papers" href="/paper-analysis.html" style="--x:31%;--y:49%" aria-label="Open Paper Analysis World"><span class="world-planet">▤</span><b>Paper Lab</b><small>Understand documents</small></a>
 <div class="stage-hint">SELECT A WORLD TO ENTER <span>↗</span></div>
 </section>
+<section class="world-console" id="worldConsole" aria-live="polite" hidden><div class="world-console-head"><div><p class="universe-eyebrow">WORLD DISCOVERED</p><h2 id="consoleTitle">Choose your next discovery</h2><p id="consoleDescription">Every world has a path. Pick a step to explore.</p></div><button type="button" id="closeWorld" class="console-close">Close ×</button></div><div class="discovery-path" id="discoveryPath"></div><div class="console-bottom"><span id="worldProgress">0 discoveries completed</span><button type="button" id="enterWorld">Enter this world ↗</button></div></section>
 <section class="custom-world">
 <div><p class="universe-eyebrow">CREATE A NEW DESTINATION</p><h2>Your curiosity has its own orbit.</h2><p>Enter any topic. NexGPT will open a chat with a ready-to-explore starting question.</p></div>
 <form id="worldForm"><label for="worldTopic">What do you want to explore?</label><div class="world-input-row"><input id="worldTopic" maxlength="120" placeholder="e.g. How does the human brain learn?" required><button type="submit">Create my world <span>↗</span></button></div><small>Your topic is sent to NexGPT only when you choose Create my world.</small></form>
