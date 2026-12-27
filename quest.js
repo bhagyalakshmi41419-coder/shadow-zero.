@@ -5,7 +5,8 @@
   const day=new Date().toISOString().slice(0,10);
   const key='nexgpt-quest-v1';
   let state={day,xp:0,done:false};
-  try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.day===day)state={...state,...saved};}catch(_){}
+  try{state.xp=Number(localStorage.getItem('nexgpt-total-xp-v1')||0)||0;}catch(_){}
+  try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&saved.day===day)state={...state,...saved,xp:state.xp};}catch(_){}
   const title=document.getElementById('questTitle');
   const desc=document.getElementById('questDescription');
   const progress=document.getElementById('questProgress');
@@ -28,7 +29,7 @@
     level.textContent='LEVEL '+(1+Math.floor(state.xp/100));
     root.classList.toggle('quest-done',state.done);
   }
-  function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch(_){}}
+  function save(){try{localStorage.setItem(key,JSON.stringify({day:state.day,done:state.done}));localStorage.setItem('nexgpt-total-xp-v1',String(state.xp));}catch(_){}}
   function complete(){
     if(state.done)return;
     state.done=true;state.xp+=25;save();render();
