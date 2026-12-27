@@ -1,4 +1,4 @@
-# NexGPT 2.2
+# NexGPT 3.1
 
 NexGPT is an independently branded AI workspace built as a responsive website and installable PWA.
 
@@ -13,6 +13,12 @@ NexGPT is an independently branded AI workspace built as a responsive website an
 - Prepared real text-to-video endpoint and UI using Cloudflare's FLUX 3 Video model; generation is disabled until the account owner explicitly enables the paid provider
 - Read-aloud, voice input, Mermaid diagram preview, document export and PowerPoint export
 - PWA install support
+
+## Public beta
+- Guest access; no account is currently required.
+- Privacy notice: `/privacy.html`; terms: `/terms.html`; feedback and bug reports: `/feedback.html`.
+- Clearing chat history in the current interface clears browser history; it does not guarantee deletion of the cloud backup.
+- NexGPT is not independently security-audited. Avoid entering sensitive or confidential information.
 
 ## Usage controls
 - 80 chat requests, 10 image-generation requests and 2 video-generation requests per device ID per UTC day. These are app-level controls, not provider-wide billing guarantees.
