@@ -1,21 +1,25 @@
 # NexGPT Android Companion
 
-Early Android companion prototype for NexGPT Connect.
+Android companion for the NexGPT Connect web workspace.
 
-## Current prototype scope
-- User-triggered launch of WhatsApp (if installed).
-- Android system contact picker (the user chooses a contact; the app does not silently read the address book).
-- Android Photo Picker (the user chooses specific photos).
-- Microphone permission request only after tapping the voice-permission button.
-- Clear permission and privacy status in the app.
+## Pairing
+1. Install and open the Android companion.
+2. Tap **Pair with NexGPT Web** and allow camera access only if you want to scan the pairing QR.
+3. On your computer, open https://nexgpt.pages.dev/connect.html and choose **I'm on the other device**.
+4. On Android choose **I'm on my phone**, scan the computer's QR, then show the answer QR back to the computer.
+5. Enable only the permissions you want and keep both screens open during the session.
 
-## Not implemented yet
-- WebRTC pairing with NexGPT Connect.
-- Voice recognition or command execution.
-- WhatsApp inbox/message access.
-- Background monitoring or remote device administration.
+The pairing exchange uses WebRTC with DTLS-encrypted data channels and a manual one-time QR exchange. The current STUN-only setup may not connect on every network.
+
+## Supported scope in this build
+- Open the NexGPT Connect pairing page inside the Android app.
+- Scan the pairing QR using the Android camera permission.
+- Receive an explicit request from the paired computer to open WhatsApp.
+- Approve or reject that request on the phone before Android launches WhatsApp.
+- Existing user-triggered contact and photo pickers remain available.
+
+## Important limits
+This is not unrestricted remote phone control. It does not read WhatsApp messages, silently access contacts/photos, record audio in the background, bypass Android permission prompts, or control apps without user approval. The app launch request is available only while the paired session is active and the **Allow app launch requests** permission is enabled.
 
 ## Build
-Open this folder in Android Studio, allow Gradle sync, then run the app configuration on an Android device or emulator.
-
-This is source code, not a signed APK. Build and test it in Android Studio before installation or release.
+The GitHub Actions workflow builds a debug APK. Download the artifact from the successful workflow run after the build completes. This source repository is not itself an installed app.
