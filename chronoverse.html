@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b18"><meta name="description" content="NexGPT Chronoverse — explore history, science, technology and possible futures through interactive learning experiences.">
+<title>NexGPT Chronoverse — Enter the Timeline</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/chronoverse.css">
+</head>
+<body class="chrono-page">
+<header class="chrono-top"><a class="chrono-brand" href="/"><span>N</span>NexGPT <b>CHRONOVERSE</b></a><nav><a href="/">Home</a><a href="/universe.html">Infinity</a><a href="/classroom.html">AI Coach</a></nav><a class="chrono-back" href="/">← Back to NexGPT</a></header>
+<main class="chrono-main">
+<section class="chrono-hero"><p class="chrono-kicker">A LEARNING EXPERIENCE THROUGH TIME</p><h1>Enter the <em>Timeline.</em></h1><p>Explore what shaped our world, understand how things work, and imagine what could come next.</p><div class="chrono-pills"><span>✦ HISTORY</span><span>◈ SCIENCE</span><span>⌘ TECHNOLOGY</span><span>∞ POSSIBLE FUTURES</span></div></section>
+<section class="timeline-panel"><div class="section-heading"><div><p class="chrono-kicker">CHOOSE YOUR DESTINATION</p><h2>Where will curiosity take you?</h2></div><span class="timeline-label">INTERACTIVE TIMELINE</span></div><div class="timeline-track" id="timelineTrack" role="group" aria-label="Choose a timeline destination">
+<button class="era active" data-era="ancient"><span class="era-dot"></span><b>Ancient world</b><small>Indus Valley · c. 2600 BCE</small></button>
+<button class="era" data-era="renaissance"><span class="era-dot"></span><b>Age of discovery</b><small>Renaissance · 15th century</small></button>
+<button class="era" data-era="industrial"><span class="era-dot"></span><b>Industrial age</b><small>18th–19th centuries</small></button>
+<button class="era" data-era="today"><span class="era-dot"></span><b>Today</b><small>Our connected world</small></button>
+<button class="era future-era" data-era="future"><span class="era-dot"></span><b>Possible futures</b><small>Speculative · 2050+</small></button>
+</div></section>
+<section class="destination-grid" id="destinationGrid" aria-live="polite">
+<article class="destination-card featured"><div class="destination-art ancient-art"><span>𓂀</span><i>2600 BCE</i></div><div class="destination-copy"><span class="destination-tag">HISTORICAL EXPLORATION</span><h3>Life in the Indus Valley</h3><p>Explore city planning, trade, crafts and daily life in one of the world's earliest urban civilizations.</p><button class="launch-destination" data-destination="indus">Explore this destination ↗</button></div></article>
+<article class="destination-card"><div class="destination-art science-art"><span>⚛</span><i>SCIENCE LAB</i></div><div class="destination-copy"><span class="destination-tag">INTERACTIVE CONCEPT</span><h3>Inside the human body</h3><p>Discover how organs and body systems work together to keep us alive.</p><button class="launch-destination" data-destination="body">Explore this destination ↗</button></div></article>
+<article class="destination-card"><div class="destination-art tech-art"><span>⌘</span><i>TECH TIMELINE</i></div><div class="destination-copy"><span class="destination-tag">TECHNOLOGY EVOLUTION</span><h3>From machines to AI</h3><p>Follow key milestones in computing and understand how modern AI developed.</p><button class="launch-destination" data-destination="computing">Explore this destination ↗</button></div></article>
+<article class="destination-card"><div class="destination-art future-art"><span>✧</span><i>2050+ · SPECULATIVE</i></div><div class="destination-copy"><span class="destination-tag">IMAGINED SCENARIO</span><h3>A city of the future</h3><p>Consider possible transport, energy and design choices. These are scenarios, not predictions.</p><button class="launch-destination" data-destination="future-city">Explore this destination ↗</button></div></article>
+</section>
+<section class="experience-panel" id="experiencePanel" hidden aria-live="polite"><div class="experience-head"><div><p class="chrono-kicker" id="experienceType">DESTINATION</p><h2 id="experienceTitle">Explore</h2><p id="experienceIntro"></p></div><button class="experience-close" id="closeExperience" type="button">Close ×</button></div><div class="experience-content"><div class="experience-scene" id="experienceScene"><span>✦</span></div><div class="experience-details"><h3>Your exploration path</h3><ol id="experienceSteps"></ol><div class="fact-note" id="factNote"></div><button class="ask-chrono" id="askChrono">Explore deeper with NexGPT ↗</button></div></div><div class="experience-footer"><span id="missionStatus">Mission: ready to begin</span><button id="completeMission" type="button">Mark exploration complete ✓</button></div></section>
+<section class="mission-strip"><div><p class="chrono-kicker">YOUR DISCOVERY LOG</p><h2>Every question opens a new path.</h2><p>Complete explorations on this device and build your personal discovery record.</p></div><div class="mission-count"><strong id="completedCount">0</strong><span>COMPLETED</span></div></section>
+<section class="whatif-panel"><div><p class="chrono-kicker">THOUGHT EXPERIMENTS</p><h2>What if history took another turn?</h2><p>Explore hypothetical questions. The outcomes are reasoned possibilities, not established facts.</p></div><form id="whatIfForm"><label for="whatIfInput">Ask a “what if” question</label><div class="whatif-input"><input id="whatIfInput" maxlength="180" placeholder="What if the internet had never been invented?" required><button type="submit">Explore ↗</button></div></form></section>
+<footer class="chrono-footer">✦ NEXGPT CHRONOVERSE <span>—</span> Learn. Create. Lead. <a href="/">Return to NexGPT</a></footer>
+</main>
+<script src="/motion.js"></script><script src="/chronoverse.js"></script>
+</body></html>
