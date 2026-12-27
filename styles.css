@@ -162,3 +162,7 @@ body[data-theme="dark"] .composer textarea{color:#f3f4f6;background:transparent}
 body[data-theme="dark"] .diagram-preview{background:#172235;border-color:#34445b}
 body[data-theme="dark"] .diagram-heading,body[data-theme="dark"] .diagram-canvas details{color:#cbd5e1}
 body[data-theme="dark"] .diagram-canvas details pre{background:#0f172a;color:#e2e8f0}
+
+/* Dynamic viewport sizing keeps the chat workspace usable on mobile browser chrome and keyboards. */
+@supports (height: 100dvh){body,.app-shell{height:100dvh;min-height:0}}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
