@@ -80,4 +80,36 @@ $("#speakBtn").onclick=()=>{speakReplies=!speakReplies;$("#speakBtn").classList.
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",e=>{if(b.dataset.mode){e.preventDefault();document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#modePicker").value=b.dataset.mode;newChat();toast(b.textContent.trim()+" selected");return;}if(b.dataset.view){document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));b.classList.add("active");if(b.dataset.view==="chat")newChat();else toast(b.textContent.trim()+" is not connected yet.");}}));
 document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{prompt.value=b.dataset.prompt||"";prompt.dispatchEvent(new Event("input"));prompt.focus()}));
 renderHistory();restoreCloudMemory();sendBtn.disabled=true;
+
+/* Progressive Web App installation */
+let nexInstallPrompt=null;
+const nexInstallButton=document.querySelector("#installBtn");
+const nexIsStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+if(nexInstallButton){
+  if(nexIsStandalone()){nexInstallButton.hidden=true;}
+  window.addEventListener("beforeinstallprompt",event=>{
+    event.preventDefault();
+    nexInstallPrompt=event;
+    nexInstallButton.hidden=false;
+  });
+  window.addEventListener("appinstalled",()=>{
+    nexInstallPrompt=null;
+    nexInstallButton.hidden=true;
+    toast("NexGPT is installed!");
+  });
+  nexInstallButton.addEventListener("click",async()=>{
+    if(nexIsStandalone()){nexInstallButton.hidden=true;toast("NexGPT is already installed.");return;}
+    if(nexInstallPrompt){
+      const promptEvent=nexInstallPrompt;
+      nexInstallPrompt=null;
+      await promptEvent.prompt();
+      const result=await promptEvent.userChoice;
+      if(result&&result.outcome==="accepted"){nexInstallButton.hidden=true;toast("NexGPT installation started.");}
+      return;
+    }
+    const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    toast(isIOS?"To install: tap Share, then Add to Home Screen.":"To install: open your browser menu and choose Install app or Add to Home screen.");
+  });
+}
+
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
