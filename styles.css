@@ -146,3 +146,19 @@ body[data-theme="dark"] .settings-status{background:#26364b;color:#d4deeb}
 body[data-theme="dark"] .settings-x{background:#2a3a50;color:#fff}
 body[data-theme="dark"] .composer textarea{color:#f3f4f6;background:transparent}
 @media(max-width:600px){.settings-form{padding:17px}.settings-actions{display:grid;grid-template-columns:1fr 1fr}.settings-actions button{min-height:40px}}
+
+
+/* Mermaid diagram renderer */
+.diagram-preview{display:block;margin:16px 0;padding:14px;border:1px solid #dbe5ef;border-radius:14px;background:#fbfdff;max-width:100%;overflow:hidden}
+.diagram-heading{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin-bottom:10px}
+.diagram-canvas{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.diagram-canvas svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.diagram-canvas .diagram-error{padding:12px;border-radius:9px;background:#fff7ed;color:#9a3412;font-size:13px;line-height:1.5}
+.diagram-canvas details{margin-top:8px;font-size:12px;color:#475569}
+.diagram-canvas summary{cursor:pointer;font-weight:600}
+.diagram-canvas details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:10px;background:#f1f5f9;border-radius:8px}
+.diagram-error-detail{white-space:pre-wrap;overflow-wrap:anywhere;color:#64748b;font-size:11px}
+@media(max-width:600px){.diagram-preview{padding:10px}.diagram-canvas svg{min-width:280px}}
+body[data-theme="dark"] .diagram-preview{background:#172235;border-color:#34445b}
+body[data-theme="dark"] .diagram-heading,body[data-theme="dark"] .diagram-canvas details{color:#cbd5e1}
+body[data-theme="dark"] .diagram-canvas details pre{background:#0f172a;color:#e2e8f0}
