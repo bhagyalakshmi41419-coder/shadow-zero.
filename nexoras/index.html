@@ -96,6 +96,17 @@
 
 .product-launch{display:inline-flex;margin-top:12px;color:#9fd5ff;font-size:.82rem;font-weight:750;text-decoration:none}.product-launch:hover{text-decoration:underline}
 </style>
+<style id="nx-motion">
+@media (prefers-reduced-motion:no-preference){
+html.nx-motion .nx-reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+html.nx-motion .nx-reveal.nx-visible{opacity:1;transform:translateY(0)}
+.nx-reveal{will-change:opacity,transform}
+.card,.resource,.panel,.quiz,.callout,.poster,.step{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.card:hover,.resource:hover,.panel:hover,.callout:hover,.step:hover{transform:translateY(-4px);border-color:#83ceff70;box-shadow:0 14px 38px #02091640}
+}
+@media (prefers-reduced-motion:reduce){.card,.resource,.panel,.quiz,.callout,.poster,.step{transition:none!important;animation:none!important}}
+@media print{.nx-reveal{opacity:1!important;transform:none!important}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav"><a class="brand" href="#home" aria-label="Nexoras home"><span class="mark">N</span><span>NEXORAS</span></a><nav class="links" id="navlinks" aria-label="Main navigation"><a href="#about">About</a><a href="#divisions">Divisions</a><a href="#products">Products</a><a href="#workspace">Workspace</a><a href="#company">Company</a><a href="#organization">Team</a><a href="#roadmap">Roadmap</a><a href="ecosystem.html">Project Center</a><a href="ai-academy.html">AI Academy</a><a href="ai-future.html">Future of AI</a><a href="ai-skills-lab.html">AI Skills Lab</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><a class="nav-cta" href="#products">Explore Nexoras <span>↗</span></a><button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button></div></header>
@@ -169,6 +180,9 @@ function contactText(){return 'Name: '+document.getElementById('contactName').va
 contactForm.addEventListener('submit',e=>{e.preventDefault();if(!contactForm.reportValidity())return;const body=contactText();const subject=encodeURIComponent(document.getElementById('contactTopic').value);const mail='mailto:?subject='+subject+'&body='+encodeURIComponent(body);document.getElementById('contactStatus').textContent='Opening an email draft. Choose your email app and add the verified recipient when available.';window.location.href=mail});
 document.getElementById('copyContact').addEventListener('click',async()=>{const status=document.getElementById('contactStatus');try{await navigator.clipboard.writeText(contactText());status.textContent='Message copied.'}catch(e){status.textContent='Clipboard unavailable. Select and copy the message fields manually.'}});
 const menu=document.getElementById('menu'),nav=document.getElementById('navlinks');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'✕':'☰'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.getElementById('year').textContent=new Date().getFullYear();const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+<script id="nx-motion-script">
+(()=>{if(!("IntersectionObserver"in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const targets=document.querySelectorAll("main > section,.card,.resource,.panel,.quiz,.callout,.poster,.step");if(!targets.length)return;document.documentElement.classList.add("nx-motion");const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("nx-visible");observer.unobserve(entry.target);}});},{threshold:.08,rootMargin:"0px 0px -35px 0px"});targets.forEach(el=>{el.classList.add("nx-reveal");observer.observe(el);});})();
 </script>
 </body></html>
 <!-- Nexoras initial launch build v2 -->
