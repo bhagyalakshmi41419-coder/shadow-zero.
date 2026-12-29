@@ -7,6 +7,12 @@ Last updated: 2026-12-30
 
 ### 2026-12-30 — shared foundation started
 ### 2026-12-30 — staging rate protection
+### 2026-12-30 — bounded request streaming
+- Replaced whole-body buffering in the AI Worker with a streaming reader that stops and cancels the request as soon as the 100 KB limit is crossed. This reduces memory pressure from oversized request bodies rather than checking size only after buffering them.
+- Added an automated test proving that an oversized streamed body is cancelled immediately after the limit is crossed.
+- GitHub Actions run 52600660344 passed: JavaScript syntax validation and all 10 Worker tests passed, with 0 failures.
+- This verifies Worker logic under Node's test runtime; it is not yet a live Cloudflare staging integration test. Production remains unchanged.
+
 - Added a scheduled cleanup handler that deletes rate-limit fingerprint rows older than two minutes; a Cloudflare cron trigger runs it every 15 minutes. This limits retention of pseudonymous client identifiers instead of leaving them indefinitely.
 - Redeployed the updated Worker to staging with the cleanup handler and verified the deployed schedule and bindings through Cloudflare. The staging public hostname remains disabled.
 - Expanded CI coverage to 9 tests; the latest GitHub Actions run passed all 9 with 0 failures. The cleanup test verifies the scheduled deletion query is present.
