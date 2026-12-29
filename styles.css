@@ -166,3 +166,13 @@ body[data-theme="dark"] .diagram-canvas details pre{background:#0f172a;color:#e2
 /* Dynamic viewport sizing keeps the chat workspace usable on mobile browser chrome and keyboards. */
 @supports (height: 100dvh){body,.app-shell{height:100dvh;min-height:0}}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Individual conversation controls */
+.history-row{display:flex;align-items:center;gap:3px;margin:1px 5px;border-radius:8px}
+.history-row:hover{background:#ededed}
+.history-row .history-item{min-width:0;flex:1;width:auto;margin:0}
+.history-delete{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#888;font:20px/1 Arial,sans-serif;cursor:pointer;opacity:.7}
+.history-delete:hover,.history-delete:focus-visible{background:#feecec;color:#b42318;opacity:1;outline:2px solid transparent}
+body[data-theme="dark"] .history-row:hover{background:#263244}
+body[data-theme="dark"] .history-delete:hover,body[data-theme="dark"] .history-delete:focus-visible{background:#492b32;color:#ffb4ab}
