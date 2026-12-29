@@ -10,6 +10,22 @@
 :root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2c;--panel2:#10243a;--line:rgba(173,204,239,.15);--ink:#f4f8ff;--muted:#98adc5;--blue:#80caff;--cyan:#75e1dd}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#153c6055,transparent 35%),var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 button,textarea{font:inherit}button{cursor:pointer}.shell{width:min(1500px,100% - 36px);margin:auto}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-weight:850;letter-spacing:.13em}.mark{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#74c8ff,#5d75ff);color:#061321;font-weight:900}.brand small{display:block;color:#88b9e5;font-size:.65rem;letter-spacing:.18em;font-weight:700}.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.btn{border:1px solid #7baedc55;border-radius:10px;padding:10px 14px;background:#173553;color:#eaf5ff;font-weight:700;min-height:42px}.btn.primary{background:linear-gradient(100deg,#7acbff,#7b8fff);color:#061321;border:0}.btn:disabled{opacity:.55;cursor:not-allowed}.intro{padding:30px 0 22px}.eyebrow{color:#8ecbff;text-transform:uppercase;letter-spacing:.17em;font-size:.72rem;font-weight:800}.intro h1{font-size:clamp(2.2rem,5vw,3.5rem);letter-spacing:-.055em;line-height:1.05;margin:9px 0}.intro p{margin:0;color:var(--muted);max-width:720px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:15px;background:#0d1b2c;margin-bottom:14px}.toolbar-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.project-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;padding-top:10px;border-top:1px solid var(--line)}.project-tools label{color:var(--muted);font-size:.78rem;font-weight:700}.project-tools select{min-height:42px;min-width:190px;max-width:100%;padding:8px 12px;border:1px solid #7baedc55;border-radius:10px;background:#10243a;color:var(--ink);font:inherit}.status{font-size:.78rem;color:#91b6d5;min-height:20px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}.pane{min-width:0;border:1px solid var(--line);border-radius:17px;background:#0b1929;overflow:hidden}.pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line);background:#102238}.pane-head strong{font-size:.9rem}.tabs{display:flex;gap:5px}.tab{border:1px solid transparent;border-radius:8px;padding:7px 11px;background:transparent;color:#9fb2c9;font-size:.8rem;font-weight:750}.tab[aria-selected=true]{background:#1b3b5a;border-color:#4d8fc955;color:#fff}.editor-wrap{position:relative}.editor{display:block;width:100%;height:clamp(400px,62vh,700px);resize:vertical;border:0;outline:0;background:#071321;color:#d8e8f9;padding:18px 18px 24px;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;tab-size:2;white-space:pre;overflow:auto}.editor[hidden]{display:none}.pane-foot{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid var(--line);color:#8198b3;font-size:.72rem}.preview-frame{display:block;width:100%;height:clamp(400px,62vh,700px);border:0;background:#fff}.preview-frame.mobile{width:min(390px,100%);margin:0 auto;border-left:1px solid #d5dce6;border-right:1px solid #d5dce6}.preview-stage{background:#fff;min-height:400px}.help{margin:16px 0 32px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#0c1b2b;color:var(--muted);font-size:.82rem;line-height:1.7}.help strong{color:#d9eaff}.kbd{display:inline-block;padding:2px 6px;border:1px solid #49627e;border-radius:5px;color:#d9eaff;font: .72rem ui-monospace,monospace}.footer{padding:20px 0 30px;border-top:1px solid var(--line);color:#7389a4;font-size:.75rem}.footer a{color:#9bcfff;text-decoration:none}
+
+.tools-grid{display:grid;grid-template-columns:minmax(220px,.32fr) minmax(0,1fr);gap:14px;margin:14px 0}
+.tool-panel{border:1px solid var(--line);border-radius:15px;background:#0d1b2c;overflow:hidden;min-width:0}
+.tool-title{padding:11px 14px;background:#102238;border-bottom:1px solid var(--line);font-size:.85rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.file-list{padding:10px;display:grid;gap:6px}
+.file-item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#cfe1f4;text-align:left;font: .82rem ui-monospace,monospace;min-height:40px}
+.file-item:hover,.file-item.active{background:#1b3b5a;border-color:#4d8fc955}
+.file-item small{color:#8ea7c1;font: .68rem system-ui}
+.file-actions{display:flex;gap:7px;flex-wrap:wrap;padding:0 10px 10px}
+.terminal-body{padding:12px}
+.terminal-output{height:150px;overflow:auto;white-space:pre-wrap;background:#06111e;border:1px solid var(--line);border-radius:9px;padding:10px;color:#b9d4ee;font:12px/1.6 ui-monospace,monospace}
+.terminal-form{display:flex;gap:8px;margin-top:9px}
+.terminal-form input{flex:1;min-width:0;background:#071321;color:var(--ink);border:1px solid #49627e;border-radius:8px;padding:10px;font:12px ui-monospace,monospace}
+.terminal-note{font-size:.7rem;color:var(--muted);margin:8px 2px 0}
+@media(max-width:850px){.tools-grid{grid-template-columns:1fr}}
+
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.editor,.preview-frame{height:55vh;min-height:330px}.preview-frame.mobile{height:650px}.top{padding:12px 0;align-items:flex-start}.top-actions{justify-content:flex-end}}
 @media(max-width:520px){.shell{width:calc(100% - 22px)}.top{gap:10px}.top-actions{gap:6px}.top-actions .btn{padding:9px 10px;font-size:.78rem}.intro{padding:24px 0 18px}.toolbar{align-items:flex-start}.toolbar-group{width:100%}.toolbar .btn{flex:1}.pane-head{align-items:flex-start;flex-direction:column}.editor{height:52vh;padding:14px;font-size:12px}.preview-frame{height:52vh}}
 </style>
@@ -26,6 +42,29 @@ button,textarea{font:inherit}button{cursor:pointer}.shell{width:min(1500px,100% 
 <div class="toolbar-group"><button class="btn primary" id="runBtn" type="button">▶ Run preview</button><button class="btn" id="saveBtn" type="button">Save project</button><span class="status" id="status" role="status" aria-live="polite">Ready · starter project loaded</span></div><div class="project-tools"><label for="projectSelect">PROJECT</label><select id="projectSelect" aria-label="Choose project"></select><button class="btn" id="newProjectBtn" type="button">＋ New project</button><button class="btn" id="renameProjectBtn" type="button">Rename</button><button class="btn" id="deleteProjectBtn" type="button">Delete</button></div>
 <div class="toolbar-group"><button class="btn" id="desktopBtn" type="button" aria-pressed="true">Desktop</button><button class="btn" id="mobileBtn" type="button" aria-pressed="false">Mobile preview</button></div>
 </div>
+
+<section class="tools-grid" aria-label="Developer tools">
+ <aside class="tool-panel">
+  <div class="tool-title"><span>Project explorer</span><span class="status">FILES</span></div>
+  <div class="file-list" id="fileList">
+   <button class="file-item active" type="button" data-core-file="html">📄 index.html <small>HTML</small></button>
+   <button class="file-item" type="button" data-core-file="css">🎨 styles.css <small>CSS</small></button>
+   <button class="file-item" type="button" data-core-file="js">⚡ script.js <small>JS</small></button>
+  </div>
+  <div class="file-actions"><button class="btn" id="addFileBtn" type="button">＋ New text file</button></div>
+ </aside>
+ <section class="tool-panel">
+  <div class="tool-title"><span>Safe command panel</span><span class="status">SIMULATED</span></div>
+  <div class="terminal-body">
+   <div class="terminal-output" id="terminalOutput" role="log" aria-live="polite">NexDev terminal · browser sandbox
+Type help to see available commands.
+$</div>
+   <form class="terminal-form" id="terminalForm"><input id="terminalInput" aria-label="Terminal command" autocomplete="off" spellcheck="false" placeholder="Type help, ls, run, format…"><button class="btn primary" type="submit">Run</button></form>
+   <p class="terminal-note">This is a safe in-browser command panel, not an operating-system shell. It cannot access your device or run system commands.</p>
+  </div>
+ </section>
+</section>
+
 <section class="workspace" aria-label="NexDev code workspace">
 <div class="pane">
 <div class="pane-head"><strong>Code editor</strong><div class="tabs" role="tablist" aria-label="Code files"><button class="tab" type="button" role="tab" data-tab="html" aria-selected="true">HTML</button><button class="tab" type="button" role="tab" data-tab="css" aria-selected="false">CSS</button><button class="tab" type="button" role="tab" data-tab="js" aria-selected="false">JS</button></div></div>
@@ -79,7 +118,7 @@ button.addEventListener('click', () => {
   message.textContent = 'Your NexDev project is working!';
 });</textarea>
 </div>
-<div class="pane-foot"><span id="activeFile">index.html</span><span id="charCount">0 characters</span></div>
+<div class="pane-foot"><span id="activeFile">index.html</span><span id="charCount">0 characters</span></div><div class="file-actions"><button class="btn" id="formatBtn" type="button">Format active file</button></div>
 </div>
 <div class="pane">
 <div class="pane-head"><strong>Live preview</strong><span class="status">Sandboxed · runs in your browser</span></div>
@@ -87,7 +126,7 @@ button.addEventListener('click', () => {
 <div class="pane-foot"><span>Preview is isolated from the Nexoras website</span><span id="previewMode">Desktop view</span></div>
 </div>
 </section>
-<section class="help"><strong>Quick tips</strong><br>• Choose a project from the project manager, or create, rename and delete projects. Projects are stored locally in this browser.<br>• Choose HTML, CSS or JS to switch files. Changes are kept in this page while you work.<br>• Press <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to run your project. Press <span class="kbd">Ctrl</span> + <span class="kbd">S</span> to save it in this browser.<br>• <strong>Copy project</strong> and <strong>Download HTML</strong> combine your three files into one standalone page.<br>• Your code stays in this browser. The preview blocks network requests and is sandboxed; avoid pasting private information into code.</section>
+<section class="help"><strong>Quick tips</strong><br>• Choose a project from the project manager, or create, rename and delete projects. Projects are stored locally in this browser.<br>• Use the project explorer to open HTML, CSS and JS files or create downloadable text/JSON/Markdown files.<br>• Select <strong>Format active file</strong> for basic indentation and layout cleanup.<br>• The safe command panel supports <span class="kbd">help</span>, <span class="kbd">ls</span>, <span class="kbd">pwd</span>, <span class="kbd">run</span>, <span class="kbd">format</span> and <span class="kbd">clear</span> — it is not a real OS terminal.<br>• Press <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to run your project. Press <span class="kbd">Ctrl</span> + <span class="kbd">S</span> to save it in this browser.<br>• <strong>Copy project</strong> and <strong>Download HTML</strong> combine your three files into one standalone page.<br>• Your code stays in this browser. The preview blocks network requests and is sandboxed; avoid pasting private information into code.</section>
 </main>
 <footer class="footer">NexDev Studio · An early browser-based developer tool by <a href="index.html">Nexoras</a>. No account or server-side code storage is used.</footer>
 </div>
@@ -110,11 +149,11 @@ function makeId(){return 'p-'+Date.now().toString(36)+'-'+Math.random().toString
 function currentProject(){return projects.find(p=>p.id===activeProjectId)}
 function persistProjects(){try{localStorage.setItem(storageKey,JSON.stringify({activeProjectId,projects}));return true}catch(e){setStatus('Could not save · browser storage may be full.');return false}}
 function updateProjectPicker(){projectSelect.innerHTML='';projects.forEach(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;projectSelect.append(option)});projectSelect.value=activeProjectId||''}
-function saveCurrentProject(showMessage=true){const p=currentProject();if(!p)return;p.files=readProject();p.updatedAt=Date.now();persistProjects();if(showMessage)setStatus('Saved “'+p.name+'” in this browser.')}
+function saveCurrentProject(showMessage=true){const p=currentProject();if(!p)return;p.files=readProject();p.extraFiles=p.extraFiles||{};p.updatedAt=Date.now();persistProjects();if(showMessage)setStatus('Saved “'+p.name+'” in this browser.')}
 function loadProject(id){const p=projects.find(item=>item.id===id);if(!p)return;saveCurrentProject(false);activeProjectId=id;['html','css','js'].forEach(k=>{editors[k].value=p.files[k]||''});updateProjectPicker();updateCount();run();setStatus('Opened “'+p.name+'”.');}
-function createProject(){const name=prompt('Name your new project:','Untitled project');if(!name||!name.trim())return;saveCurrentProject(false);const p={id:makeId(),name:name.trim().slice(0,50),files:{...defaults},updatedAt:Date.now()};projects.push(p);activeProjectId=p.id;['html','css','js'].forEach(k=>editors[k].value=p.files[k]);updateProjectPicker();switchTab('html');persistProjects();run();setStatus('Created “'+p.name+'”.')}
+function createProject(){const name=prompt('Name your new project:','Untitled project');if(!name||!name.trim())return;saveCurrentProject(false);const p={id:makeId(),name:name.trim().slice(0,50),files:{...defaults},extraFiles:{},updatedAt:Date.now()};projects.push(p);activeProjectId=p.id;['html','css','js'].forEach(k=>editors[k].value=p.files[k]);updateProjectPicker();switchTab('html');renderExplorer();persistProjects();run();setStatus('Created “'+p.name+'”.')}
 function renameProject(){const p=currentProject();if(!p)return;const name=prompt('Rename project:',p.name);if(!name||!name.trim())return;p.name=name.trim().slice(0,50);updateProjectPicker();persistProjects();setStatus('Project renamed to “'+p.name+'”.')}
-function deleteProject(){const p=currentProject();if(!p)return;if(!confirm('Delete “'+p.name+'” from this browser? This cannot be undone.'))return;projects=projects.filter(item=>item.id!==p.id);if(!projects.length){projects=[{id:makeId(),name:'My first project',files:{...defaults},updatedAt:Date.now()}]}activeProjectId=projects[0].id;const next=currentProject();['html','css','js'].forEach(k=>editors[k].value=next.files[k]||'');updateProjectPicker();switchTab('html');persistProjects();run();setStatus('Project deleted.');}
+function deleteProject(){const p=currentProject();if(!p)return;if(!confirm('Delete “'+p.name+'” from this browser? This cannot be undone.'))return;projects=projects.filter(item=>item.id!==p.id);if(!projects.length){projects=[{id:makeId(),name:'My first project',files:{...defaults},extraFiles:{},updatedAt:Date.now()}]}activeProjectId=projects[0].id;const next=currentProject();['html','css','js'].forEach(k=>editors[k].value=next.files[k]||'');updateProjectPicker();switchTab('html');renderExplorer();persistProjects();run();setStatus('Project deleted.');}
 function scheduleAutosave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveCurrentProject(false),450);}
 function switchTab(name){active=name;Object.entries(editors).forEach(([key,el])=>{el.hidden=key!==name});document.querySelectorAll('.tab').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.tab===name)));document.getElementById('activeFile').textContent=name==='html'?'index.html':name==='css'?'styles.css':'script.js';updateCount();editors[name].focus()}
 function updateCount(){document.getElementById('charCount').textContent=editors[active].value.length.toLocaleString()+' characters'}
@@ -123,8 +162,74 @@ function run(){preview.srcdoc=buildDocument();setStatus('Preview updated · '+ne
 function save(){saveCurrentProject(true)}
 async function copy(){try{await navigator.clipboard.writeText(buildDocument());setStatus('Standalone HTML copied to clipboard.')}catch(e){setStatus('Clipboard unavailable. Use Download HTML instead.')}}
 function download(){const blob=new Blob([buildDocument()],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexdev-project.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setStatus('Download started · nexdev-project.html')}
+
+function renderExplorer(){
+ const list=document.getElementById('fileList');
+ list.querySelectorAll('[data-core-file]').forEach(b=>b.classList.toggle('active',b.dataset.coreFile===active));
+ list.querySelectorAll('[data-extra-file]').forEach(b=>b.remove());
+ const extras=currentProject()?.extraFiles||{};
+ Object.keys(extras).forEach(name=>{
+  const b=document.createElement('button');b.type='button';b.className='file-item';b.dataset.extraFile=name;
+  const label=document.createElement('span');label.textContent='📄 '+name;
+  const meta=document.createElement('small');meta.textContent='TEXT';
+  b.append(label,meta);b.addEventListener('click',()=>editExtraFile(name));list.append(b);
+ });
+}
+function editExtraFile(name){
+ const p=currentProject();if(!p)return;
+ const updated=prompt('Edit file content for '+name+':',p.extraFiles?.[name]||'');
+ if(updated===null)return;
+ p.extraFiles=p.extraFiles||{};p.extraFiles[name]=updated;persistProjects();renderExplorer();setStatus('Saved '+name+' in this project.');
+}
+function addExtraFile(){
+ const name=prompt('New file name (example: notes.md or data.json):','notes.md');
+ if(!name||!name.trim())return;
+ const clean=name.trim().replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,60);
+ if(!clean||!/[.]/.test(clean)){setStatus('Add a file extension, such as .md or .json.');return}
+ const p=currentProject();p.extraFiles=p.extraFiles||{};
+ if(Object.prototype.hasOwnProperty.call(p.extraFiles,clean)){setStatus('That file already exists.');return}
+ p.extraFiles[clean]='';persistProjects();renderExplorer();editExtraFile(clean);
+}
+function formatText(kind,value){
+ const lines=value.replace(/\r/g,'').split('\n');
+ if(kind==='html'){
+  const tokens=value.replace(/>\s*</g,'>\n<').split('\n').map(x=>x.trim()).filter(Boolean);let depth=0;
+  return tokens.map(line=>{if(/^<\//.test(line))depth=Math.max(0,depth-1);const out='  '.repeat(depth)+line;if(/^<(?![!/])[^>]+[^/]?>$/.test(line)&&!/^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b/i.test(line)&&!line.includes('</'))depth++;return out}).join('\n');
+ }
+ if(kind==='css'){
+  const tokens=value.replace(/\s*\{\s*/g,' {\n').replace(/\s*;\s*/g,';\n').replace(/\s*\}\s*/g,'\n}\n').split('\n').map(x=>x.trim()).filter(Boolean);let depth=0;
+  return tokens.map(line=>{if(line.startsWith('}'))depth=Math.max(0,depth-1);const out='  '.repeat(depth)+line;if(line.endsWith('{'))depth++;return out}).join('\n');
+ }
+ let depth=0;
+ return lines.map(raw=>{const line=raw.trim();if(!line)return '';const closes=(line.match(/[}\]]/g)||[]).length;depth=Math.max(0,depth-closes);const out='  '.repeat(depth)+line;const opens=(line.match(/[\[{]/g)||[]).length;depth+=opens;return out}).join('\n');
+}
+function formatActive(){
+ const editor=editors[active];const start=editor.selectionStart,end=editor.selectionEnd;
+ editor.value=formatText(active,editor.value);editor.setSelectionRange(Math.min(start,editor.value.length),Math.min(end,editor.value.length));
+ updateCount();scheduleAutosave();run();setStatus('Formatted '+(active==='html'?'index.html':active==='css'?'styles.css':'script.js')+'.');
+}
+function terminalWrite(line){const out=document.getElementById('terminalOutput');out.textContent+='\n'+line;out.scrollTop=out.scrollHeight;}
+function terminalCommand(raw){
+ const cmd=raw.trim();if(!cmd)return;terminalWrite('$ '+cmd);
+ const name=cmd.toLowerCase().split(/\s+/)[0];
+ if(name==='help')terminalWrite('Available: help, clear, ls, pwd, date, run, preview, format, files');
+ else if(name==='clear')document.getElementById('terminalOutput').textContent='NexDev terminal cleared.';
+ else if(name==='ls'||name==='files')terminalWrite('index.html  styles.css  script.js  '+Object.keys(currentProject()?.extraFiles||{}).join('  '));
+ else if(name==='pwd')terminalWrite('/nexdev/'+(currentProject()?.name||'project').replace(/[^a-z0-9_-]/gi,'-'));
+ else if(name==='date')terminalWrite(new Date().toString());
+ else if(name==='run'||name==='preview'){run();terminalWrite('Preview refreshed.');}
+ else if(name==='format'){formatActive();terminalWrite('Active file formatted.');}
+ else terminalWrite('Command not available. Type help for supported commands.');
+}
+
 document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
 Object.entries(editors).forEach(([key,el])=>{el.addEventListener('input',()=>{updateCount();scheduleAutosave();setStatus('Editing · changes auto-save in this browser')});el.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const start=el.selectionStart,end=el.selectionEnd;el.setRangeText('  ',start,end,'end')}})});
+
+document.getElementById('addFileBtn').addEventListener('click',addExtraFile);
+document.getElementById('formatBtn').addEventListener('click',formatActive);
+document.getElementById('terminalForm').addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('terminalInput');terminalCommand(input.value);input.value='';});
+document.getElementById('fileList').addEventListener('click',e=>{const b=e.target.closest('[data-core-file]');if(b){switchTab(b.dataset.coreFile);renderExplorer();}});
+
 document.getElementById('runBtn').addEventListener('click',run);
 document.getElementById('saveBtn').addEventListener('click',save);
 document.getElementById('newProjectBtn').addEventListener('click',createProject);
@@ -143,11 +248,11 @@ try{
  else {
   const legacy=JSON.parse(localStorage.getItem(legacyKey)||'null');
   const files=legacy&&typeof legacy==='object'?{html:legacy.html||defaults.html,css:legacy.css||defaults.css,js:legacy.js||defaults.js}:{...defaults};
-  projects=[{id:makeId(),name:'My first project',files,updatedAt:Date.now()}];activeProjectId=projects[0].id;persistProjects();
+  projects=[{id:makeId(),name:'My first project',files,extraFiles:{},updatedAt:Date.now()}];activeProjectId=projects[0].id;persistProjects();
  }
  const initial=currentProject();if(initial){['html','css','js'].forEach(k=>editors[k].value=initial.files[k]||defaults[k]);}
- updateProjectPicker();setStatus('Projects ready · stored in this browser');
-}catch(e){projects=[{id:makeId(),name:'My first project',files:{...defaults},updatedAt:Date.now()}];activeProjectId=projects[0].id;updateProjectPicker();setStatus('Ready · browser storage unavailable')}
+ updateProjectPicker();renderExplorer();setStatus('Projects ready · stored in this browser');
+}catch(e){projects=[{id:makeId(),name:'My first project',files:{...defaults},updatedAt:Date.now()}];activeProjectId=projects[0].id;updateProjectPicker();renderExplorer();setStatus('Ready · browser storage unavailable')}
 switchTab('html');run();
 })();
 </script>
