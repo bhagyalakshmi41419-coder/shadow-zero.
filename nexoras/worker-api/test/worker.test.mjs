@@ -99,7 +99,7 @@ function encodeBase64Url(value) {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 async function signedToken(privateKey, claims, kid = "test-key") {
   const header = encodeBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT", kid }));
