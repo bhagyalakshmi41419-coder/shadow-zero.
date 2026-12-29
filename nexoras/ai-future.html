@@ -55,9 +55,6 @@ answers.forEach(btn=>btn.addEventListener("click",()=>{answers.forEach(b=>b.disa
 document.getElementById("reset").addEventListener("click",()=>{answers.forEach(b=>{b.disabled=false;b.classList.remove("good","bad")});feedback.textContent="";});
 document.getElementById("year").textContent=new Date().getFullYear();
 </script>
-<script id="nx-motion-script">
-(()=>{if(!("IntersectionObserver"in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const targets=document.querySelectorAll("main > section,.card,.resource,.panel,.quiz,.callout,.poster,.step");if(!targets.length)return;document.documentElement.classList.add("nx-motion");const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("nx-visible");observer.unobserve(entry.target);}});},{threshold:.08,rootMargin:"0px 0px -35px 0px"});targets.forEach(el=>{el.classList.add("nx-reveal");observer.observe(el);});})();
-</script>
 <script id="nx-voice-script">
 (()=>{const language=document.getElementById("language"),transcript=document.getElementById("voiceTranscript"),play=document.getElementById("voicePlay"),stop=document.getElementById("voiceStop"),status=document.getElementById("voiceStatus");if(!language||!transcript||!play||!stop||!status)return;
 const explanations={
