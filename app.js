@@ -39,8 +39,11 @@ function timestampValue(value){if(typeof value==="number"&&Number.isFinite(value
 async function restoreCloudMemory(){try{const r=await fetch(API_URL+"/memory?clientId="+encodeURIComponent(CLIENT_ID));if(!r.ok)return;const data=await r.json();if(!Array.isArray(data.memory?.chats)||!data.memory.chats.length)return;const byId=new Map(chats.map(c=>[c.id,c]));for(const remote of data.memory.chats){if(!remote||remote.id==null)continue;const local=byId.get(remote.id);if(!local||timestampValue(remote.updatedAt)>timestampValue(local.updatedAt))byId.set(remote.id,remote)}chats=Array.from(byId.values()).sort((a,b)=>timestampValue(a.updatedAt)-timestampValue(b.updatedAt)).slice(-50);localStorage.setItem("nexgpt_chats",JSON.stringify(chats));renderHistory()}catch(e){/* local history remains available offline */}}
 function renderHistory(){
  historyList.replaceChildren();
- if(!chats.length){const empty=document.createElement("div");empty.className="history-empty";empty.textContent="Your recent chats will appear here.";historyList.append(empty);return}
- chats.slice().reverse().forEach(c=>{
+ const query=($("#historySearch")?.value||"").trim().toLowerCase();
+ const ordered=chats.slice().reverse();
+ const visible=ordered.filter(c=>!query||(c.title||"").toLowerCase().includes(query)||(c.messages||[]).some(m=>String(m.text||"").toLowerCase().includes(query)));
+ if(!visible.length){const empty=document.createElement("div");empty.className="history-empty";empty.textContent=query?"No conversations match your search.":"Your recent chats will appear here.";historyList.append(empty);return}
+ visible.forEach(c=>{
   const row=document.createElement("div");row.className="history-row";
   const open=document.createElement("button");open.type="button";open.className="history-item";open.textContent=c.title||"Untitled chat";open.title=c.title||"Untitled chat";open.setAttribute("aria-label","Open chat: "+(c.title||"Untitled chat"));open.onclick=()=>openChat(c.id);
   const remove=document.createElement("button");remove.type="button";remove.className="history-delete";remove.textContent="×";remove.title="Delete conversation";remove.setAttribute("aria-label","Delete chat: "+(c.title||"Untitled chat"));remove.onclick=()=>deleteChat(c.id);
@@ -144,7 +147,7 @@ $("#clearChatsBtn").onclick=async()=>{if(!confirm("Clear all saved chats from th
 applyTheme();if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if((localStorage.getItem("nexgpt_theme")||"system")==="system")applyTheme()});
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",e=>{if(b.dataset.mode){e.preventDefault();document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#modePicker").value=b.dataset.mode;newChat();toast(b.textContent.trim()+" selected");return;}if(b.dataset.view){document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));b.classList.add("active");if(b.dataset.view==="chat")newChat();else showHub(b.dataset.view==="library"?"library":"explore");}}));$("#hubClose").onclick=newChat;
 document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{prompt.value=b.dataset.prompt||"";prompt.dispatchEvent(new Event("input"));prompt.focus()}));
-setupVoicePicker($("#voicePicker"));renderHistory();restoreCloudMemory();sendBtn.disabled=true;
+$("#historySearch")?.addEventListener("input",renderHistory);setupVoicePicker($("#voicePicker"));renderHistory();restoreCloudMemory();sendBtn.disabled=true;
 
 /* Progressive Web App installation */
 let nexInstallPrompt=null;
