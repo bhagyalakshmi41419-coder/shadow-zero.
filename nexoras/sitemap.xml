@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nexoras-afi.pages.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://nexoras-afi.pages.dev/ai-future.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/ecosystem.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/ai-future.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://nexoras-afi.pages.dev/ai-academy.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/ai-skills-lab.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://nexoras-afi.pages.dev/ai-awareness-kit.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://nexoras-afi.pages.dev/ai-outreach.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/nexsearch.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/nexcloud.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/nexos.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/nexdev.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexoras-afi.pages.dev/nexlabs.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
