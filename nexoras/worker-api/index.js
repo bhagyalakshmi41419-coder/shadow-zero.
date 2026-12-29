@@ -24,6 +24,23 @@ function response(data, status = 200, origin = "") {
   }
   return new Response(JSON.stringify(data), {status,headers});
 }
+async function enforceRateLimit(request, env, route) {
+  if (!env.RATE_LIMITS) throw new Error("Rate-limit storage is not configured");
+  const address = request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(address));
+  const fingerprint = Array.from(new Uint8Array(digest)).slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const now = Math.floor(Date.now()/60000);
+  const bucket = route + ":" + fingerprint;
+  const limit = route === "/research" ? 5 : 12;
+  const result = await env.RATE_LIMITS.prepare(
+    "INSERT INTO api_rate_limits (bucket, window_start, request_count) VALUES (?, ?, 1) " +
+    "ON CONFLICT(bucket) DO UPDATE SET " +
+    "request_count = CASE WHEN api_rate_limits.window_start = excluded.window_start THEN api_rate_limits.request_count + 1 ELSE 1 END, " +
+    "window_start = excluded.window_start RETURNING request_count"
+  ).bind(bucket, now).first();
+  if (!result || typeof result.request_count !== "number") throw new Error("Rate-limit storage did not return a counter");
+  return {allowed:result.request_count <= limit, retryAfter:60-(Math.floor(Date.now()/1000)%60), limit};
+}
 function cleanText(value, max = 1200) {
   return String(value || "").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim().slice(0,max);
 }
@@ -96,6 +113,17 @@ export default {
     if (request.method === "GET" && url.pathname === "/") return response({ok:true,service:"Nexoras AI API",model:MODEL,modes:Object.keys(MODES),researchSources:["Wikipedia","Crossref"]},200,origin);
     if (request.method !== "POST" || !["/chat","/research"].includes(url.pathname)) return response({error:"Not found."},404,origin);
     if (!env.AI || typeof env.AI.run !== "function") return response({error:"AI engine is not configured."},503,origin);
+    let rate;
+    try {
+      rate = await enforceRateLimit(request, env, url.pathname);
+    } catch {
+      return response({error:"Request protection is temporarily unavailable. Please try again later."},503,origin);
+    }
+    if (!rate.allowed) {
+      const limited = response({error:"Rate limit reached. Please try again shortly.",limit:rate.limit,retryAfter:rate.retryAfter},429,origin);
+      limited.headers.set("Retry-After",String(rate.retryAfter));
+      return limited;
+    }
     const contentLength = Number(request.headers.get("Content-Length") || 0);
     if (Number.isFinite(contentLength) && contentLength > 100000) return response({error:"Request too large."},413,origin);
     let body;
