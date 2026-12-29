@@ -1,0 +1,72 @@
+# Nexoras Advanced Platform Upgrade
+
+Status: engineering roadmap — not a claim that every capability is already implemented.
+Last updated: 2026-12-30
+
+## Upgrade principles
+- Replace prototype behavior with tested, observable services before changing public status labels.
+- Keep a clear distinction between live services, local-only features, simulations and planned capabilities.
+- Never show sample metrics as real usage, deployments, customers, revenue or research findings.
+- Use least-privilege access, server-side authorization, input validation, rate limits, audit events and privacy-by-design.
+- Ship in small releases with tests, rollback paths and verified Cloudflare deployment status.
+
+## Shared platform foundation (Phase 1)
+1. Define separate development, staging and production environments.
+2. Establish a versioned API contract, consistent error format, request IDs and health/readiness checks.
+3. Add server-side authentication and authorization before enabling personal or shared cloud data.
+4. Add abuse controls: per-user and per-IP rate limits, request/body limits, quotas and cost monitoring.
+5. Add structured logs, error monitoring, uptime checks, dependency inventory and security headers.
+6. Add automated checks for JavaScript syntax, accessibility basics, API contract behavior and key user flows.
+7. Add privacy notices, data export/deletion flows and retention rules before collecting user data.
+
+## Product workstreams
+
+### NexGPT
+- Keep the existing Workers AI chat integration.
+- Add authentication, per-user quotas, safe conversation persistence with user controls, streaming responses, retry handling and clear model/provider disclosure.
+- Add abuse monitoring and cost safeguards before public scale.
+- Test prompt handling, failure modes, latency and data isolation.
+
+### NexSearch
+- Replace the limited Wikipedia/Crossref-only retrieval path with a licensed/approved web search provider and a documented source pipeline.
+- Add source deduplication, freshness metadata, robust citations, retrieval limits and provider outage handling.
+- Keep scholarly discovery as a distinct source category.
+- Do not claim comprehensive web coverage until provider coverage and quality are measured.
+
+### NexDev Studio
+- Retain sandboxed previews; never grant preview code same-origin access to the parent application.
+- Add server-side project persistence only after authentication and ownership checks.
+- Introduce isolated build/preview workers with strict CPU, memory, time and network limits.
+- Add version history, import/export validation, diagnostics and automated tests.
+- A simulated terminal must not be described as a real shell.
+
+### NexCloud
+- Replace sample dashboards with authenticated, read-only integrations first.
+- Add real deployments only through narrowly scoped provider credentials, explicit confirmation, quotas, audit logs and rollback.
+- Add billing estimates only when backed by provider data; clearly identify estimates.
+- Never expose provider secrets to the browser.
+
+### NexOS
+- Advance as a browser workspace/PWA with app launcher, window management, keyboard navigation, saved layouts and accessible responsive behavior.
+- Add account sync only after identity and data isolation are ready.
+- Describe it as a web workspace, not a native operating system or hardware manager.
+
+### NexLabs
+- Move from browser-local storage to authenticated database records with per-user ownership, server validation, audit history and export/deletion.
+- Preserve JSON backup/restore and CSV export with schema versioning and safe migrations.
+- Add collaborative workspaces only after role-based access controls and audit trails are tested.
+
+## Release gates
+A product can be labelled Advanced only when:
+- Its advertised core features work end-to-end in the deployed environment.
+- Authentication and authorization are tested where user data exists.
+- Security, privacy, accessibility and failure-mode checks pass.
+- Monitoring and rollback are available.
+- Documentation accurately describes limits and dependencies.
+- The exact production deployment has been verified successful.
+
+## Dependencies and limits
+- Real search coverage requires a suitable search provider and its terms/credentials.
+- Cloud provisioning requires scoped provider permissions and cost controls.
+- Durable user data requires a database, authentication and migration plan.
+- Production readiness requires ongoing testing, monitoring and maintenance; a code commit alone is not proof.
