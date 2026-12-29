@@ -105,6 +105,11 @@ async function askModel(env, messages, mode, extraContext = "") {
   return answer.trim();
 }
 export default {
+  async scheduled(controller, env) {
+    if (!env.RATE_LIMITS) return;
+    const cutoff = Math.floor(Date.now() / 60000) - 2;
+    await env.RATE_LIMITS.prepare("DELETE FROM api_rate_limits WHERE window_start < ?").bind(cutoff).run();
+  },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (!allowedOrigin(origin)) return response({error:"Origin not allowed."},403);
