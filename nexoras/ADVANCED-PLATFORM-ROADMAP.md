@@ -7,6 +7,9 @@ Last updated: 2026-12-30
 
 ### 2026-12-30 — shared foundation started
 ### 2026-12-30 — staging rate protection
+- Added a scheduled cleanup handler that deletes rate-limit fingerprint rows older than two minutes; a Cloudflare cron trigger runs it every 15 minutes. This limits retention of pseudonymous client identifiers instead of leaving them indefinitely.
+- Redeployed the updated Worker to staging with the cleanup handler and verified the deployed schedule and bindings through Cloudflare. The staging public hostname remains disabled.
+- Expanded CI coverage to 9 tests; the latest GitHub Actions run passed all 9 with 0 failures. The cleanup test verifies the scheduled deletion query is present.
 - Added a Node.js 22 automated test suite and wired it into GitHub Actions. The latest verified run completed successfully: 8 tests passed, 0 failed. Coverage includes health response, CORS origin rejection, malformed JSON, oversized bodies with misleading Content-Length, valid chat response, chat and research throttling, and fail-closed behaviour when D1 is unavailable.
 - The tests use mocked AI and D1 bindings; they verify Worker logic but do not yet prove live staging-to-AI or live D1 runtime behaviour.
 - Added a separate `api_rate_limits` table and index to the existing `nexgpt-memory` D1 database. The existing `memories` and `usage_daily` tables were left intact.
