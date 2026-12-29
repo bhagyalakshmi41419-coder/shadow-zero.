@@ -6,6 +6,14 @@ Last updated: 2026-12-30
 ## Implementation progress
 
 ### 2026-12-30 — shared foundation started
+### 2026-12-30 — staging rate protection
+- Added a separate `api_rate_limits` table and index to the existing `nexgpt-memory` D1 database. The existing `memories` and `usage_daily` tables were left intact.
+- Added a D1-backed fixed-window per-IP limiter to the tracked Worker source: 12 chat requests/minute and 5 research requests/minute per IP. IP addresses are SHA-256 fingerprinted before storage; raw addresses are not written to D1.
+- Bound the D1 database to `nexoras-ai-api-staging` as `RATE_LIMITS` and uploaded a new staging version. Cloudflare's architecture read confirms the deployed D1 and AI bindings.
+- The staging `workers.dev` hostname remains disabled. This protects the endpoint while automated and controlled runtime tests are prepared.
+- This is a first abuse-control layer, not user authentication or a complete production security system. Per-IP limits can be bypassed by distributed clients and do not replace identity-based quotas.
+- The production Worker remains unchanged. The staging code still needs runtime verification, including successful chat, research, throttling, malformed-body handling, and failure behaviour, before any production rollout.
+
 - Retrieved the currently deployed Nexoras AI Worker source and added a tracked copy at `nexoras/worker-api/index.js`.
 - Hardened request parsing in the tracked source: the 100 KB request-body cap is now enforced on the actual body bytes, including requests without a reliable `Content-Length` header.
 - Added a GitHub Actions workflow at `.github/workflows/nexoras-worker-check.yml` to run Node.js syntax validation on Worker changes.
