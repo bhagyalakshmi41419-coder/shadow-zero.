@@ -71,6 +71,30 @@ test("rejects a request whose actual body exceeds 100 KB", async () => {
   assert.equal(response.status, 413);
 });
 
+test("cancels an oversized streamed body as soon as the byte limit is crossed", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(100001));
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  const request = new Request("https://staging.invalid/chat", {
+    method: "POST",
+    headers: {
+      Origin: "https://nexoras-afi.pages.dev",
+      "Content-Type": "application/json"
+    },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, environment());
+  assert.equal(response.status, 413);
+  assert.equal(cancelled, true);
+});
+
 test("returns a model response for a valid chat request", async () => {
   const response = await worker.fetch(makeRequest(), environment());
   assert.equal(response.status, 200);
