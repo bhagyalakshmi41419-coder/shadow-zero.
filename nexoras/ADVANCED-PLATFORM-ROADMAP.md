@@ -7,6 +7,12 @@ Last updated: 2026-12-30
 
 ### 2026-12-30 — shared foundation started
 ### 2026-12-30 — staging rate protection
+### 2026-12-30 — authentication gate implementation
+- Added an optional OIDC-compatible RS256 bearer-token verifier to the tracked AI Worker. It validates signature against an HTTPS JWKS endpoint and checks issuer, audience, subject, expiry and not-before claims.
+- Added a configurable authentication gate for chat and research routes; when enabled, missing or invalid tokens are rejected before rate-limit or model work.
+- Updated CORS preflight to allow the Authorization header and added tests for missing tokens, valid signed tokens and invalid audience.
+- This is an integration-ready verifier, not a connected login product. It remains disabled unless explicitly configured; no identity provider has been selected or connected, and production has not been changed. JWKS key caching, account lifecycle, per-user quotas and user-data ownership still need implementation and verification.
+
 ### 2026-12-30 — bounded request streaming
 - Replaced whole-body buffering in the AI Worker with a streaming reader that stops and cancels the request as soon as the 100 KB limit is crossed. This reduces memory pressure from oversized request bodies rather than checking size only after buffering them.
 - Added an automated test proving that an oversized streamed body is cancelled immediately after the limit is crossed.
