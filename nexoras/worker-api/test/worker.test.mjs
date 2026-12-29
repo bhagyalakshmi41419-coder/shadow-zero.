@@ -1,0 +1,91 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../index.js", import.meta.url), "utf8");
+const moduleUrl = "data:text/javascript;base64," + Buffer.from(source).toString("base64");
+const { default: worker } = await import(moduleUrl);
+
+function fakeD1() {
+  const counters = new Map();
+  return {
+    prepare() {
+      return {
+        bind(bucket, windowStart) {
+          return {
+            async first() {
+              const current = counters.get(bucket);
+              const count = current?.windowStart === windowStart ? current.count + 1 : 1;
+              counters.set(bucket, { windowStart, count });
+              return { request_count: count };
+            }
+          };
+        }
+      };
+    }
+  };
+}
+
+function makeRequest(path = "/chat", body = { messages: [{ role: "user", content: "Hello" }] }, options = {}) {
+  return new Request("https://staging.invalid" + path, {
+    method: options.method || "POST",
+    headers: {
+      Origin: options.origin || "https://nexoras-afi.pages.dev",
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    body: options.method === "GET" || options.method === "OPTIONS" ? undefined : options.raw ?? JSON.stringify(body)
+  });
+}
+
+function environment(overrides = {}) {
+  return {
+    AI: { run: async () => ({ response: "Test response" }) },
+    RATE_LIMITS: fakeD1(),
+    ...overrides
+  };
+}
+
+test("health endpoint reports the API without requiring D1", async () => {
+  const response = await worker.fetch(new Request("https://staging.invalid/"), {});
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).ok, true);
+});
+
+test("rejects unapproved browser origins", async () => {
+  const response = await worker.fetch(makeRequest("/chat", undefined, { origin: "https://untrusted.example" }), environment());
+  assert.equal(response.status, 403);
+});
+
+test("rejects malformed JSON before model execution", async () => {
+  const response = await worker.fetch(makeRequest("/chat", null, { raw: "{" }), environment());
+  assert.equal(response.status, 400);
+});
+
+test("rejects a request whose actual body exceeds 100 KB", async () => {
+  const response = await worker.fetch(makeRequest("/chat", null, { raw: JSON.stringify({ messages: [{ role: "user", content: "x".repeat(100100) }] }) }), environment());
+  assert.equal(response.status, 413);
+});
+
+test("returns a model response for a valid chat request", async () => {
+  const response = await worker.fetch(makeRequest(), environment());
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.answer, "Test response");
+  assert.equal(body.model, "Gemma 4 26B A4B");
+});
+
+test("blocks the thirteenth chat request in one minute for one IP", async () => {
+  const env = environment();
+  let last;
+  for (let i = 0; i < 13; i++) {
+    last = await worker.fetch(makeRequest(), env);
+  }
+  assert.equal(last.status, 429);
+  assert.equal(last.headers.get("Retry-After") !== null, true);
+});
+
+test("fails closed when D1 rate-limit storage is unavailable", async () => {
+  const response = await worker.fetch(makeRequest(), environment({ RATE_LIMITS: undefined }));
+  assert.equal(response.status, 503);
+});
