@@ -3,6 +3,17 @@
 Status: engineering roadmap — not a claim that every capability is already implemented.
 Last updated: 2026-12-30
 
+## Implementation progress
+
+### 2026-12-30 — shared foundation started
+- Retrieved the currently deployed Nexoras AI Worker source and added a tracked copy at `nexoras/worker-api/index.js`.
+- Hardened request parsing in the tracked source: the 100 KB request-body cap is now enforced on the actual body bytes, including requests without a reliable `Content-Length` header.
+- Added a GitHub Actions workflow at `.github/workflows/nexoras-worker-check.yml` to run Node.js syntax validation on Worker changes.
+- Created a separate `nexoras-ai-api-staging` Worker with the AI binding. Its public `workers.dev` hostname remains disabled, so it is not exposed as an open AI endpoint.
+- Production `nexoras-ai-api` has not been changed by this first hardening step.
+- A D1 database named `nexgpt-memory` already exists and contains `memories` and `usage_daily` tables, but it is not currently bound to `nexoras-ai-api`. It must be reviewed and connected deliberately; do not overwrite or repurpose existing user data.
+- Authentication, per-user authorization, robust rate limiting, and end-to-end staging tests remain open. The new body-size check is tracked and staged, not yet released to production.
+
 ## Upgrade principles
 - Replace prototype behavior with tested, observable services before changing public status labels.
 - Keep a clear distinction between live services, local-only features, simulations and planned capabilities.
