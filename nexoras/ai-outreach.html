@@ -10,6 +10,17 @@
 @media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:48px 0 38px}.agenda th,.agenda td{padding:9px 6px;font-size:.9rem}}
 @media print{body{background:white;color:#101827;font-size:11pt}.top,.actions,.no-print,.foot{display:none!important}.hero{background:white;color:#101827;padding:12px 0}.lead,.muted,.small{color:#344256}.section{padding:14px 0;break-inside:avoid}.card,.callout,.step,.checklist label{background:white;color:#101827;border:1px solid #aab4c2;break-inside:avoid}.agenda th,.agenda td{border-bottom:1px solid #aab4c2}.kicker{color:#145b8a}a{color:#145b8a}input{print-color-adjust:exact}}
 </style>
+<style id="nx-motion">
+@media (prefers-reduced-motion:no-preference){
+html.nx-motion .nx-reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+html.nx-motion .nx-reveal.nx-visible{opacity:1;transform:translateY(0)}
+.nx-reveal{will-change:opacity,transform}
+.card,.resource,.panel,.quiz,.callout,.poster,.step{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.card:hover,.resource:hover,.panel:hover,.callout:hover,.step:hover{transform:translateY(-4px);border-color:#83ceff70;box-shadow:0 14px 38px #02091640}
+}
+@media (prefers-reduced-motion:reduce){.card,.resource,.panel,.quiz,.callout,.poster,.step{transition:none!important;animation:none!important}}
+@media print{.nx-reveal{opacity:1!important;transform:none!important}}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="index.html">NEXORAS <span>/ AI OUTREACH</span></a></div></header>
@@ -35,5 +46,8 @@ Thank you.</textarea><div class="actions no-print"><button class="btn primary" i
 <script>
 document.getElementById("year").textContent=new Date().getFullYear();
 document.getElementById("copy").addEventListener("click",async()=>{const status=document.getElementById("status");try{await navigator.clipboard.writeText(document.getElementById("message").value);status.textContent="Template copied. An authorized adult can adapt and send it."}catch{document.getElementById("message").select();status.textContent="Select and copy the template manually."}});
+</script>
+<script id="nx-motion-script">
+(()=>{if(!("IntersectionObserver"in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const targets=document.querySelectorAll("main > section,.card,.resource,.panel,.quiz,.callout,.poster,.step");if(!targets.length)return;document.documentElement.classList.add("nx-motion");const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("nx-visible");observer.unobserve(entry.target);}});},{threshold:.08,rootMargin:"0px 0px -35px 0px"});targets.forEach(el=>{el.classList.add("nx-reveal");observer.observe(el);});})();
 </script>
 </body></html>
