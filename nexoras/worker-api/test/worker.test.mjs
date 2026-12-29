@@ -18,6 +18,10 @@ function fakeD1() {
               const count = current?.windowStart === windowStart ? current.count + 1 : 1;
               counters.set(bucket, { windowStart, count });
               return { request_count: count };
+            },
+            async run() {
+              counters.cleanupCutoff = bucket;
+              return { success: true };
             }
           };
         }
@@ -104,4 +108,18 @@ test("blocks the sixth research request in one minute for one IP", async () => {
 test("fails closed when D1 rate-limit storage is unavailable", async () => {
   const response = await worker.fetch(makeRequest(), environment({ RATE_LIMITS: undefined }));
   assert.equal(response.status, 503);
+});
+
+test("scheduled cleanup removes expired rate-limit records", async () => {
+  let statement;
+  const env = {
+    RATE_LIMITS: {
+      prepare(sql) {
+        statement = sql;
+        return { bind(cutoff) { return { async run() { return { success: true, cutoff }; } }; } };
+      }
+    }
+  };
+  await worker.scheduled({}, env);
+  assert.match(statement, /DELETE FROM api_rate_limits WHERE window_start < \\?/);
 });
