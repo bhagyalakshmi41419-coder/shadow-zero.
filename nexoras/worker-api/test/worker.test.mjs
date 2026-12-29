@@ -100,7 +100,8 @@ test("blocks the sixth research request in one minute for one IP", async () => {
     globalThis.fetch = originalFetch;
   }
 });
-\ntest("fails closed when D1 rate-limit storage is unavailable", async () => {
+
+test("fails closed when D1 rate-limit storage is unavailable", async () => {
   const response = await worker.fetch(makeRequest(), environment({ RATE_LIMITS: undefined }));
   assert.equal(response.status, 503);
 });
