@@ -7,6 +7,8 @@ Last updated: 2026-12-30
 
 ### 2026-12-30 — shared foundation started
 ### 2026-12-30 — staging rate protection
+- Added a Node.js 22 automated test suite and wired it into GitHub Actions. The latest verified run completed successfully: 8 tests passed, 0 failed. Coverage includes health response, CORS origin rejection, malformed JSON, oversized bodies with misleading Content-Length, valid chat response, chat and research throttling, and fail-closed behaviour when D1 is unavailable.
+- The tests use mocked AI and D1 bindings; they verify Worker logic but do not yet prove live staging-to-AI or live D1 runtime behaviour.
 - Added a separate `api_rate_limits` table and index to the existing `nexgpt-memory` D1 database. The existing `memories` and `usage_daily` tables were left intact.
 - Added a D1-backed fixed-window per-IP limiter to the tracked Worker source: 12 chat requests/minute and 5 research requests/minute per IP. IP addresses are SHA-256 fingerprinted before storage; raw addresses are not written to D1.
 - Bound the D1 database to `nexoras-ai-api-staging` as `RATE_LIMITS` and uploaded a new staging version. Cloudflare's architecture read confirms the deployed D1 and AI bindings.
