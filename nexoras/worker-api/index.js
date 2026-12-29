@@ -24,6 +24,51 @@ function response(data, status = 200, origin = "") {
   }
   return new Response(JSON.stringify(data), {status,headers});
 }
+function base64UrlToBytes(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+}
+function decodeJwtPart(value) {
+  return JSON.parse(new TextDecoder().decode(base64UrlToBytes(value)));
+}
+async function authenticateRequest(request, env) {
+  if (env.AUTH_REQUIRED !== "true") return { ok: true, subject: null };
+  const header = request.headers.get("Authorization") || "";
+  const match = /^Bearer ([A-Za-z0-9._~-]+)$/.exec(header);
+  if (!match) return { ok: false };
+  const parts = match[1].split(".");
+  if (parts.length !== 3) return { ok: false };
+  let protectedHeader, claims;
+  try {
+    protectedHeader = decodeJwtPart(parts[0]);
+    claims = decodeJwtPart(parts[1]);
+  } catch { return { ok: false }; }
+  if (protectedHeader.alg !== "RS256" || typeof protectedHeader.kid !== "string" ||
+      typeof claims.sub !== "string" || !claims.sub ||
+      typeof claims.exp !== "number" || claims.exp <= Math.floor(Date.now()/1000) ||
+      (typeof claims.nbf === "number" && claims.nbf > Math.floor(Date.now()/1000)) ||
+      claims.iss !== env.AUTH_ISSUER ||
+      !(claims.aud === env.AUTH_AUDIENCE || (Array.isArray(claims.aud) && claims.aud.includes(env.AUTH_AUDIENCE)))) return { ok: false };
+  let jwksUrl;
+  try {
+    jwksUrl = new URL(env.AUTH_JWKS_URL);
+    if (jwksUrl.protocol !== "https:") return { ok: false };
+  } catch { return { ok: false }; }
+  try {
+    const jwksResponse = await fetch(jwksUrl.toString(), { headers: { Accept: "application/json" } });
+    if (!jwksResponse.ok) return { ok: false };
+    const jwks = await jwksResponse.json();
+    const jwk = (jwks.keys || []).find(key => key.kid === protectedHeader.kid && key.kty === "RSA" && key.use !== "enc" && (!key.alg || key.alg === "RS256"));
+    if (!jwk) return { ok: false };
+    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
+    const signature = base64UrlToBytes(parts[2]);
+    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signed);
+    return valid ? { ok: true, subject: claims.sub } : { ok: false };
+  } catch { return { ok: false }; }
+}
+
 async function enforceRateLimit(request, env, route) {
   if (!env.RATE_LIMITS) throw new Error("Rate-limit storage is not configured");
   const address = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -137,11 +182,13 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (!allowedOrigin(origin)) return response({error:"Origin not allowed."},403);
-    if (request.method === "OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400","Vary":"Origin"}});
+    if (request.method === "OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"86400","Vary":"Origin"}});
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/") return response({ok:true,service:"Nexoras AI API",model:MODEL,modes:Object.keys(MODES),researchSources:["Wikipedia","Crossref"]},200,origin);
     if (request.method !== "POST" || !["/chat","/research"].includes(url.pathname)) return response({error:"Not found."},404,origin);
     if (!env.AI || typeof env.AI.run !== "function") return response({error:"AI engine is not configured."},503,origin);
+    const auth = await authenticateRequest(request, env);
+    if (!auth.ok) return response({error:"Authentication required or token invalid."},401,origin);
     let rate;
     try {
       rate = await enforceRateLimit(request, env, url.pathname);
