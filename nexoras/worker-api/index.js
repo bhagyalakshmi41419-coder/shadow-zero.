@@ -85,6 +85,30 @@ async function searchCrossref(query) {
     };
   }).filter(x=>x.title && x.url);
 }
+async function readLimitedBody(request, maxBytes = 100000) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let output = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel("Request body limit exceeded");
+        return null;
+      }
+      output += decoder.decode(value, { stream: true });
+    }
+    return output + decoder.decode();
+  } catch (error) {
+    try { await reader.cancel(); } catch {}
+    throw error;
+  }
+}
+
 async function validatedMessages(body) {
   if (!Array.isArray(body.messages)||!body.messages.length) return {error:"Enter a message first."};
   const messages=[];
@@ -133,8 +157,8 @@ export default {
     if (Number.isFinite(contentLength) && contentLength > 100000) return response({error:"Request too large."},413,origin);
     let body;
     try {
-      const rawBody = await request.text();
-      if (new TextEncoder().encode(rawBody).byteLength > 100000) return response({error:"Request too large."},413,origin);
+      const rawBody = await readLimitedBody(request);
+      if (rawBody === null) return response({error:"Request too large."},413,origin);
       body = JSON.parse(rawBody);
     } catch { return response({error:"Send a valid JSON request."},400,origin); }
     const checked=await validatedMessages(body);
