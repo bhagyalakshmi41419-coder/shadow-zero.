@@ -95,6 +95,56 @@ test("cancels an oversized streamed body as soon as the byte limit is crossed", 
   assert.equal(cancelled, true);
 });
 
+function encodeBase64Url(value) {
+  const bytes = typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+}
+async function signedToken(privateKey, claims, kid = "test-key") {
+  const header = encodeBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT", kid }));
+  const payload = encodeBase64Url(JSON.stringify(claims));
+  const data = header + "." + payload;
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privateKey, new TextEncoder().encode(data));
+  return data + "." + encodeBase64Url(signature);
+}
+async function authFixture() {
+  const pair = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  jwk.kid = "test-key";
+  jwk.use = "sig";
+  jwk.alg = "RS256";
+  const env = environment({ AUTH_REQUIRED: "true", AUTH_ISSUER: "https://identity.example/", AUTH_AUDIENCE: "nexoras-api", AUTH_JWKS_URL: "https://identity.example/.well-known/jwks.json" });
+  return { pair, jwk, env };
+}
+
+test("requires a bearer token when authentication is enabled", async () => {
+  const { env } = await authFixture();
+  const response = await worker.fetch(makeRequest(), env);
+  assert.equal(response.status, 401);
+});
+
+test("accepts a valid OIDC RS256 token before running chat", async () => {
+  const { pair, jwk, env } = await authFixture();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ keys: [jwk] });
+  try {
+    const token = await signedToken(pair.privateKey, { iss: "https://identity.example/", aud: "nexoras-api", sub: "user-123", exp: Math.floor(Date.now()/1000)+300 });
+    const request = makeRequest("/chat", undefined, { headers: { Authorization: "Bearer " + token } });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rejects a token with the wrong audience", async () => {
+  const { pair, env } = await authFixture();
+  const token = await signedToken(pair.privateKey, { iss: "https://identity.example/", aud: "wrong-api", sub: "user-123", exp: Math.floor(Date.now()/1000)+300 });
+  const response = await worker.fetch(makeRequest("/chat", undefined, { headers: { Authorization: "Bearer " + token } }), env);
+  assert.equal(response.status, 401);
+});
+
 test("returns a model response for a valid chat request", async () => {
   const response = await worker.fetch(makeRequest(), environment());
   assert.equal(response.status, 200);
