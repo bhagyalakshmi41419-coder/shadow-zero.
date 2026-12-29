@@ -1,0 +1,24 @@
+name: Nexoras Worker quality checks
+
+on:
+  push:
+    paths:
+      - "nexoras/worker-api/**"
+      - ".github/workflows/nexoras-worker-check.yml"
+  pull_request:
+    paths:
+      - "nexoras/worker-api/**"
+      - ".github/workflows/nexoras-worker-check.yml"
+
+jobs:
+  worker-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Worker JavaScript syntax
+        run: node --check nexoras/worker-api/index.js
