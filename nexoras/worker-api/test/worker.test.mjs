@@ -63,7 +63,7 @@ test("rejects malformed JSON before model execution", async () => {
 });
 
 test("rejects a request whose actual body exceeds 100 KB", async () => {
-  const response = await worker.fetch(makeRequest("/chat", null, { raw: JSON.stringify({ messages: [{ role: "user", content: "x".repeat(100100) }] }) }), environment());
+  const response = await worker.fetch(makeRequest("/chat", null, { raw: JSON.stringify({ messages: [{ role: "user", content: "x".repeat(100100) }] }), headers: { "Content-Length": "1" } }), environment());
   assert.equal(response.status, 413);
 });
 
@@ -85,7 +85,22 @@ test("blocks the thirteenth chat request in one minute for one IP", async () => 
   assert.equal(last.headers.get("Retry-After") !== null, true);
 });
 
-test("fails closed when D1 rate-limit storage is unavailable", async () => {
+
+test("blocks the sixth research request in one minute for one IP", async () => {
+  const env = environment();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ query: { pages: [] }, message: { items: [] } });
+  try {
+    let last;
+    for (let i = 0; i < 6; i++) {
+      last = await worker.fetch(makeRequest("/research"), env);
+    }
+    assert.equal(last.status, 429);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+\ntest("fails closed when D1 rate-limit storage is unavailable", async () => {
   const response = await worker.fetch(makeRequest(), environment({ RATE_LIMITS: undefined }));
   assert.equal(response.status, 503);
 });
