@@ -15,6 +15,17 @@ header{position:sticky;top:0;z-index:5;background:#07111feF;backdrop-filter:blur
 @media(max-width:560px){.wrap{width:calc(100% - 28px)}.panel{padding:18px}.checklist{grid-template-columns:1fr}.hero h1{font-size:3.25rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
+<style id="nx-motion">
+@media (prefers-reduced-motion:no-preference){
+html.nx-motion .nx-reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+html.nx-motion .nx-reveal.nx-visible{opacity:1;transform:translateY(0)}
+.nx-reveal{will-change:opacity,transform}
+.card,.resource,.panel,.quiz,.callout,.poster,.step{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.card:hover,.resource:hover,.panel:hover,.callout:hover,.step:hover{transform:translateY(-4px);border-color:#83ceff70;box-shadow:0 14px 38px #02091640}
+}
+@media (prefers-reduced-motion:reduce){.card,.resource,.panel,.quiz,.callout,.poster,.step{transition:none!important;animation:none!important}}
+@media print{.nx-reveal{opacity:1!important;transform:none!important}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="index.html">NEXORAS <span>/ AI SKILLS LAB</span></a><nav class="navlinks" aria-label="Main navigation"><a href="#prompt" data-i="navPrompt">Prompt practice</a><a href="#verify" data-i="navVerify">Fact-checking</a><a href="#challenge" data-i="navChallenge">Quick challenge</a><a href="ai-academy.html" data-i="navAcademy">AI Academy</a></nav><select class="lang" id="language" aria-label="Choose language"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="te">తెలుగు</option></select></div></header>
@@ -59,6 +70,9 @@ document.querySelectorAll("#checks input").forEach(x=>x.addEventListener("change
 function resetChallenge(){document.querySelectorAll(".answer").forEach(b=>{b.disabled=false;b.style.borderColor="";b.style.background="";});$("feedback").textContent="";}
 document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".answer").forEach(x=>x.disabled=true);if(b.dataset.correct==="true"){$("feedback").textContent=t("correct");b.style.borderColor="#56d6ae";b.style.background="#12392f";}else{$("feedback").textContent=t("incorrect");b.style.borderColor="#f1a16d";b.style.background="#3a241a";}}));
 $("retry").addEventListener("click",resetChallenge);$("year").textContent=new Date().getFullYear();setLanguage("en");
+</script>
+<script id="nx-motion-script">
+(()=>{if(!("IntersectionObserver"in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const targets=document.querySelectorAll("main > section,.card,.resource,.panel,.quiz,.callout,.poster,.step");if(!targets.length)return;document.documentElement.classList.add("nx-motion");const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("nx-visible");observer.unobserve(entry.target);}});},{threshold:.08,rootMargin:"0px 0px -35px 0px"});targets.forEach(el=>{el.classList.add("nx-reveal");observer.observe(el);});})();
 </script>
 </body>
 </html>
