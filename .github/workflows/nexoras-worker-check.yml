@@ -22,3 +22,5 @@ jobs:
           node-version: "22"
       - name: Validate Worker JavaScript syntax
         run: node --check nexoras/worker-api/index.js
+      - name: Run Worker request and rate-limit tests
+        run: node --test nexoras/worker-api/test/*.test.mjs
