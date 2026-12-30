@@ -31,11 +31,15 @@ try {
             h1: document.querySelectorAll("h1").length,
             width: window.innerWidth,
             scrollWidth: Math.max(root.scrollWidth, body?.scrollWidth || 0),
+            overflowElements: [...document.querySelectorAll("body *")].map(element => {
+              const rect = element.getBoundingClientRect();
+              return { tag: element.tagName.toLowerCase(), id: element.id || "", className: typeof element.className === "string" ? element.className.slice(0, 80) : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+            }).filter(element => element.right > window.innerWidth + 2 || element.left < -2).sort((a, b) => b.right - a.right).slice(0, 8),
             imageFailures: [...document.images].filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc || image.src)
           };
         });
         if (!result.title) throw new Error("Missing page title");
-        if (result.scrollWidth > result.width + 2) throw new Error("Horizontal overflow: " + result.scrollWidth + "px on " + result.width + "px viewport");
+        if (result.scrollWidth > result.width + 2) throw new Error("Horizontal overflow: " + result.scrollWidth + "px on " + result.width + "px viewport; offenders: " + JSON.stringify(result.overflowElements));
         if (result.imageFailures.length) throw new Error("Broken images: " + result.imageFailures.join(", "));
         console.log("PASS " + viewport.name + " " + route + " | " + result.title);
         if (route === "/" || route === "/press.html" || route === "/privacy.html") {
