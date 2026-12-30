@@ -238,7 +238,29 @@ test("blocks the sixth research request in one minute for one IP", async () => {
   }
 });
 
-test("fails closed when D1 rate-limit storage is unavailable", async () => {
+test("uses the existing Cloudflare Rate Limiting binding when D1 is not configured", async () => {
+  let count = 0;
+  const keys = new Set();
+  const env = environment({
+    RATE_LIMITS: undefined,
+    API_LIMITER: {
+      async limit({ key }) {
+        keys.add(key);
+        count += 1;
+        return { success: count <= 20 };
+      }
+    }
+  });
+  let last;
+  for (let i = 0; i < 21; i++) {
+    last = await worker.fetch(makeRequest(), env);
+  }
+  assert.equal(last.status, 429);
+  assert.equal(keys.size, 1);
+  assert.ok([...keys][0].startsWith("/chat:"));
+});
+
+test("fails closed when no rate-limit binding is configured", async () => {
   const response = await worker.fetch(makeRequest(), environment({ RATE_LIMITS: undefined }));
   assert.equal(response.status, 503);
 });
