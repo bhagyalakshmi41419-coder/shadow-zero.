@@ -61,6 +61,28 @@ test("rejects unapproved browser origins", async () => {
   assert.equal(response.status, 403);
 });
 
+test("allows only the canonical production and approved preview origins", async () => {
+  for (const origin of [
+    "https://nexoras-afi.pages.dev",
+    "https://press-launch-prep.nexoras-afi.pages.dev"
+  ]) {
+    const response = await worker.fetch(makeRequest("/chat", undefined, { origin }), environment());
+    assert.equal(response.status, 200, origin);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin);
+  }
+});
+
+test("rejects other Pages preview subdomains", async () => {
+  for (const origin of [
+    "https://random-preview.nexoras-afi.pages.dev",
+    "https://another-branch.nexoras-afi.pages.dev"
+  ]) {
+    const response = await worker.fetch(makeRequest("/chat", undefined, { origin }), environment());
+    assert.equal(response.status, 403, origin);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+  }
+});
+
 test("rejects malformed JSON before model execution", async () => {
   const response = await worker.fetch(makeRequest("/chat", null, { raw: "{" }), environment());
   assert.equal(response.status, 400);
