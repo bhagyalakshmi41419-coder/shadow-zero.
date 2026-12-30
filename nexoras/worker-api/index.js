@@ -75,21 +75,33 @@ async function authenticateRequest(request, env) {
 }
 
 async function enforceRateLimit(request, env, route) {
-  if (!env.RATE_LIMITS) throw new Error("Rate-limit storage is not configured");
   const address = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(address));
   const fingerprint = Array.from(new Uint8Array(digest)).slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("");
-  const now = Math.floor(Date.now()/60000);
   const bucket = route + ":" + fingerprint;
-  const limit = route === "/research" ? 5 : 12;
-  const result = await env.RATE_LIMITS.prepare(
-    "INSERT INTO api_rate_limits (bucket, window_start, request_count) VALUES (?, ?, 1) " +
-    "ON CONFLICT(bucket) DO UPDATE SET " +
-    "request_count = CASE WHEN api_rate_limits.window_start = excluded.window_start THEN api_rate_limits.request_count + 1 ELSE 1 END, " +
-    "window_start = excluded.window_start RETURNING request_count"
-  ).bind(bucket, now).first();
-  if (!result || typeof result.request_count !== "number") throw new Error("Rate-limit storage did not return a counter");
-  return {allowed:result.request_count <= limit, retryAfter:60-(Math.floor(Date.now()/1000)%60), limit};
+
+  // Prefer D1 when configured; retain compatibility with the live Cloudflare
+  // Rate Limiting binding for anonymous traffic and staging environments.
+  if (env.RATE_LIMITS) {
+    const now = Math.floor(Date.now()/60000);
+    const limit = route === "/research" ? 5 : 12;
+    const result = await env.RATE_LIMITS.prepare(
+      "INSERT INTO api_rate_limits (bucket, window_start, request_count) VALUES (?, ?, 1) " +
+      "ON CONFLICT(bucket) DO UPDATE SET " +
+      "request_count = CASE WHEN api_rate_limits.window_start = excluded.window_start THEN api_rate_limits.request_count + 1 ELSE 1 END, " +
+      "window_start = excluded.window_start RETURNING request_count"
+    ).bind(bucket, now).first();
+    if (!result || typeof result.request_count !== "number") throw new Error("Rate-limit storage did not return a counter");
+    return {allowed:result.request_count <= limit, retryAfter:60-(Math.floor(Date.now()/1000)%60), limit};
+  }
+
+  if (env.API_LIMITER && typeof env.API_LIMITER.limit === "function") {
+    const result = await env.API_LIMITER.limit({ key: bucket });
+    if (!result || typeof result.success !== "boolean") throw new Error("Cloudflare rate limiter returned an invalid result");
+    return { allowed: result.success, retryAfter: 60, limit: 20 };
+  }
+
+  throw new Error("Rate-limit protection is not configured");
 }
 // Daily quotas apply only to verified identities; anonymous traffic remains IP-limited.
 async function enforceUserQuota(env, subject) {
