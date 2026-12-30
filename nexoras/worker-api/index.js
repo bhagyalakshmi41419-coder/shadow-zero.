@@ -49,7 +49,8 @@ async function authenticateRequest(request, env) {
     protectedHeader = decodeJwtPart(parts[0]);
     claims = decodeJwtPart(parts[1]);
   } catch { return { ok: false }; }
-  if (protectedHeader.alg !== "RS256" || typeof protectedHeader.kid !== "string" ||
+  const algorithm = protectedHeader.alg;
+  if (!["RS256", "ES256"].includes(algorithm) || typeof protectedHeader.kid !== "string" ||
       typeof claims.sub !== "string" || !claims.sub ||
       typeof claims.exp !== "number" || claims.exp <= Math.floor(Date.now()/1000) ||
       (typeof claims.nbf === "number" && claims.nbf > Math.floor(Date.now()/1000)) ||
@@ -64,12 +65,24 @@ async function authenticateRequest(request, env) {
     const jwksResponse = await fetch(jwksUrl.toString(), { headers: { Accept: "application/json" } });
     if (!jwksResponse.ok) return { ok: false };
     const jwks = await jwksResponse.json();
-    const jwk = (jwks.keys || []).find(key => key.kid === protectedHeader.kid && key.kty === "RSA" && key.use !== "enc" && (!key.alg || key.alg === "RS256"));
+    const jwk = (jwks.keys || []).find(key =>
+      key.kid === protectedHeader.kid &&
+      key.use !== "enc" &&
+      (algorithm === "RS256"
+        ? key.kty === "RSA" && (!key.alg || key.alg === "RS256")
+        : key.kty === "EC" && key.crv === "P-256" && (!key.alg || key.alg === "ES256"))
+    );
     if (!jwk) return { ok: false };
-    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const importAlgorithm = algorithm === "RS256"
+      ? { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }
+      : { name: "ECDSA", namedCurve: "P-256" };
+    const verifyAlgorithm = algorithm === "RS256"
+      ? "RSASSA-PKCS1-v1_5"
+      : { name: "ECDSA", hash: "SHA-256" };
+    const key = await crypto.subtle.importKey("jwk", jwk, importAlgorithm, false, ["verify"]);
     const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
     const signature = base64UrlToBytes(parts[2]);
-    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signed);
+    const valid = await crypto.subtle.verify(verifyAlgorithm, key, signature, signed);
     return valid ? { ok: true, subject: claims.sub } : { ok: false };
   } catch { return { ok: false }; }
 }
