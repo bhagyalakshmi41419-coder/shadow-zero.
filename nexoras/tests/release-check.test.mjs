@@ -40,6 +40,24 @@ test("sitemap points only to existing Nexoras pages", async () => {
   assert.ok(urls.includes("https://nexoras-afi.pages.dev/privacy.html"), "privacy page must be discoverable");
 });
 
+test("every sitemap page has a concise title, description and mobile metadata", async () => {
+  const xml = await read("sitemap.xml");
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  for (const value of urls) {
+    const url = new URL(value);
+    const relative = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+    const html = await read(relative);
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+    const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1];
+    assert.ok(title, relative + " must have a title");
+    assert.ok(title.length <= 60, relative + " title exceeds 60 characters");
+    assert.ok(description, relative + " must have a meta description");
+    assert.ok(description.length <= 155, relative + " description exceeds 155 characters");
+    assert.match(html, /<html\b[^>]*\blang=["']en["']/i, relative + " must declare its language");
+    assert.match(html, /<meta\s+name=["']viewport["']/i, relative + " must declare a mobile viewport");
+  }
+});
+
 test("robots.txt advertises the canonical sitemap", async () => {
   const robots = await read("robots.txt");
   assert.match(robots, /Sitemap:\s*https:\/\/nexoras-afi\.pages\.dev\/sitemap\.xml/i);
