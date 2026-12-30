@@ -7,6 +7,13 @@ Last updated: 2026-12-30
 
 ### 2026-12-30 — shared foundation started
 ### 2026-12-30 — staging rate protection
+### 2026-12-30 — authenticated daily quotas
+- Added migration `worker-api/migrations/0002_user_daily_quotas.sql` for a separate daily quota table; existing tables are untouched. Migration is committed, not yet applied to staging.
+- Verified identities receive an atomic daily request counter keyed by a SHA-256 digest of issuer and subject. Default limit is 100 requests per UTC day; `USER_DAILY_LIMIT` can set an integer from 1 to 100000. The existing per-IP limit still applies.
+- Quota storage failures return 503; exhausted quotas return 429 with Retry-After. Scheduled cleanup removes quota records older than 30 days.
+- Quotas apply only when authentication is enabled and a token is verified. Anonymous traffic remains IP-limited only. Apply the migration before enabling this version in staging; production remains unchanged.
+- Added tests for per-user isolation and fail-closed storage handling. Live D1 and identity-provider integration testing remain pending.
+
 ### 2026-12-30 — authentication gate implementation
 - Added an optional OIDC-compatible RS256 bearer-token verifier to the tracked AI Worker. It validates signature against an HTTPS JWKS endpoint and checks issuer, audience, subject, expiry and not-before claims.
 - Added a configurable authentication gate for chat and research routes; when enabled, missing or invalid tokens are rejected before rate-limit or model work.
