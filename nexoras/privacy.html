@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="A transparent overview of how Nexoras handles AI prompts, local browser data, NexLabs accounts and research requests.">
+<title>Nexoras — Data &amp; Privacy</title>
+<link rel="canonical" href="https://nexoras-afi.pages.dev/privacy.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nexoras">
+<meta property="og:title" content="Nexoras — Data &amp; Privacy">
+<meta property="og:description" content="A transparent overview of how Nexoras handles AI prompts, local browser data, NexLabs accounts and research requests.">
+<meta property="og:url" content="https://nexoras-afi.pages.dev/privacy.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Nexoras — Data &amp; Privacy">
+<meta name="twitter:description" content="A transparent overview of how Nexoras handles AI prompts, local browser data, NexLabs accounts and research requests.">
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2c;--ink:#f3f7ff;--muted:#a9bbd1;--line:#9bc7ff28;--cyan:#7ce8ef}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#17385b66,transparent 40%),var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(850px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);background:#07111fe8}.nav{height:70px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:.14em;text-decoration:none;color:var(--ink)}.brand span{color:var(--cyan)}.nav a:last-child{color:#a9d7ff;text-decoration:none}.hero{padding:58px 0 26px}.kicker{color:var(--cyan);font-size:.75rem;letter-spacing:.18em;font-weight:800;text-transform:uppercase}.hero h1{font-size:clamp(2.4rem,7vw,4.3rem);letter-spacing:-.06em;line-height:1.05;margin:12px 0}.hero p,.muted{color:var(--muted)}.notice{border:1px solid #d8ad5b70;background:#33271170;color:#f4dfb5;padding:16px;border-radius:14px;margin:20px 0}.card{border:1px solid var(--line);background:linear-gradient(145deg,#102238,#0b1728);border-radius:18px;padding:22px;margin:14px 0}.card h2{font-size:1.12rem;margin:0 0 8px}.card p{color:var(--muted);margin:8px 0}.card ul{color:var(--muted);padding-left:22px}.card li{margin:6px 0}a{color:#a9d7ff}.foot{padding:32px 0 48px;color:#8196b0;font-size:.82rem}.pill{display:inline-block;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--cyan);font-size:.72rem;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="index.html">NEX<span>ORAS</span></a><a href="index.html">Back to home</a></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Transparency · Pre-release</div><h1>Data &amp; privacy.</h1><p>This page explains the current data flows visible in the Nexoras website and services. Last reviewed: 30 December 2026.</p><span class="pill">Operational summary — not a complete legal privacy policy</span></section>
+<div class="notice"><strong>Before using Nexoras:</strong> Do not enter passwords, API keys, private information, student records, health details or other sensitive information into AI prompts or experiment records. A dedicated privacy contact and complete account-deletion process are not yet published. NexLabs account creation is paused while these are finalized.</div>
+<section class="card"><h2>1. AI chat and research</h2><p>When you submit a message in Nexoras AI, the text is sent to the Nexoras AI API hosted on Cloudflare Workers. The current Worker uses Cloudflare Workers AI to generate responses. Research mode also sends search terms to Wikipedia and Crossref to retrieve reference records.</p><p>The Worker code reviewed for this release does not write submitted chat messages to the Nexoras application database. This does not mean that infrastructure providers never process request data: Cloudflare and the connected AI service may process operational data under their own terms and settings. Nexoras has not yet verified or published a complete provider-retention schedule.</p></section>
+<section class="card"><h2>2. Data stored in your browser</h2><ul><li>NexSearch keeps recent search terms in your browser's local storage. Use its Clear history control to remove that history.</li><li>AI Academy stores lesson progress in browser local storage on that device.</li><li>Some preferences and temporary interface state may remain in the current browser.</li></ul><p>Browser-local data is not automatically synchronized across devices. Clearing browser site data can remove it.</p></section>
+<section class="card"><h2>3. NexLabs cloud accounts</h2><p>NexLabs uses Supabase Auth for email/password sign-in. Signed-in experiment records are stored in a Supabase database. The inspected database has row-level security enabled and owner-specific policies for experiment records. Session tokens are stored in the browser's local storage.</p><p>New account creation is currently paused. Existing account sign-in remains available. NexLabs does not currently provide a self-service account deletion control. Do not use NexLabs to store personal, confidential or sensitive participant information.</p></section>
+<section class="card"><h2>4. Contact form</h2><p>The homepage contact form prepares a draft in your own email application. It does not send a message to Nexoras, and a verified support email address has not yet been configured. It should not be treated as a working support or privacy-request channel.</p></section>
+<section class="card"><h2>5. What is still being completed</h2><ul><li>A verified privacy/support contact address.</li><li>A documented account and data deletion process.</li><li>Confirmation of relevant provider retention and operational logging settings.</li><li>A complete, legally reviewed privacy notice and terms before public beta.</li></ul><p>Nexoras is an early-stage educational technology project. If you are under 18, use online tools with guidance from a parent, guardian or teacher and do not share personal information.</p></section>
+<div class="foot">Nexoras · Learn. Question. Create. · <a href="ai-academy.html">AI Academy</a> · <a href="nexsearch.html">NexSearch</a> · <a href="nexlabs.html">NexLabs</a></div>
+</main>
+</body>
+</html>
