@@ -8,26 +8,26 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (name) => readFile(join(root, name), "utf8");
 
 for (const name of ["index.html", "press.html", "privacy.html"]) {
-  test(`${name}: essential metadata and structure are present`, async () => {
+  test(name + ": essential metadata and structure are present", async () => {
     const html = await read(name);
-    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim();
-    const description = html.match(/<meta\\s+name=["']description["']\\s+content=["']([^"']*)["']/i)?.[1];
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+    const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1];
     assert.ok(title, "page must have a title");
-    assert.ok(title.length <= 60, `title is ${title.length} characters; maximum is 60`);
+    assert.ok(title.length <= 60, "title is " + title.length + " characters; maximum is 60");
     assert.ok(description, "page must have a meta description");
-    assert.ok(description.length <= 155, `description is ${description.length} characters; maximum is 155`);
-    assert.match(html, /<html\\b[^>]*\\blang=["']en["']/i, "page language must be declared");
-    assert.match(html, /<meta\\s+name=["']viewport["']/i, "mobile viewport must be declared");
-    assert.equal((html.match(/<h1\\b/gi) || []).length, 1, "page must have exactly one primary heading");
-    for (const image of html.match(/<img\\b[^>]*>/gi) || []) {
-      assert.match(image, /\\balt\\s*=/i, "every image must have an alt attribute");
+    assert.ok(description.length <= 155, "description is " + description.length + " characters; maximum is 155");
+    assert.match(html, /<html\b[^>]*\blang=["']en["']/i, "page language must be declared");
+    assert.match(html, /<meta\s+name=["']viewport["']/i, "mobile viewport must be declared");
+    assert.equal((html.match(/<h1\b/gi) || []).length, 1, "page must have exactly one primary heading");
+    for (const image of html.match(/<img\b[^>]*>/gi) || []) {
+      assert.match(image, /\balt\s*=/i, "every image must have an alt attribute");
     }
   });
 }
 
 test("sitemap points only to existing Nexoras pages", async () => {
   const xml = await read("sitemap.xml");
-  const urls = [...xml.matchAll(/<loc>([^<]+)<\\/loc>/g)].map((match) => match[1]);
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.ok(urls.length > 0, "sitemap must contain URLs");
   for (const value of urls) {
     const url = new URL(value);
@@ -42,12 +42,12 @@ test("sitemap points only to existing Nexoras pages", async () => {
 
 test("robots.txt advertises the canonical sitemap", async () => {
   const robots = await read("robots.txt");
-  assert.match(robots, /Sitemap:\\s*https:\\/\\/nexoras-afi\\.pages\\.dev\\/sitemap\\.xml/i);
+  assert.match(robots, /Sitemap:\s*https:\/\/nexoras-afi\.pages\.dev\/sitemap\.xml/i);
 });
 
 test("public project pages do not expose the founder's full personal name", async () => {
   for (const name of ["index.html", "press.html"]) {
     const html = await read(name);
-    assert.doesNotMatch(html, /Himakarthik\\s+Saladagu/i);
+    assert.doesNotMatch(html, /Himakarthik\s+Saladagu/i);
   }
 });
