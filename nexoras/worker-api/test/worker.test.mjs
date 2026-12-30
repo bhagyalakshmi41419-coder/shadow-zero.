@@ -260,6 +260,24 @@ test("uses the existing Cloudflare Rate Limiting binding when D1 is not configur
   assert.ok([...keys][0].startsWith("/chat:"));
 });
 
+test("prefixes staging rate-limit keys so staging does not share production counters", async () => {
+  const keys = [];
+  const env = environment({
+    RATE_LIMIT_PREFIX: "nexoras-staging",
+    RATE_LIMITS: undefined,
+    API_LIMITER: {
+      async limit({ key }) {
+        keys.push(key);
+        return { success: true };
+      }
+    }
+  });
+  const response = await worker.fetch(makeRequest(), env);
+  assert.equal(response.status, 200);
+  assert.equal(keys.length, 1);
+  assert.ok(keys[0].startsWith("nexoras-staging:/chat:"));
+});
+
 test("fails closed when no rate-limit binding is configured", async () => {
   const response = await worker.fetch(makeRequest(), environment({ RATE_LIMITS: undefined }));
   assert.equal(response.status, 503);
