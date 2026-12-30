@@ -86,6 +86,22 @@ async function enforceRateLimit(request, env, route) {
   if (!result || typeof result.request_count !== "number") throw new Error("Rate-limit storage did not return a counter");
   return {allowed:result.request_count <= limit, retryAfter:60-(Math.floor(Date.now()/1000)%60), limit};
 }
+// Daily quotas apply only to verified identities; anonymous traffic remains IP-limited.
+async function enforceUserQuota(env, subject) {
+  if (!subject) return { allowed: true };
+  const limit = Number(env.USER_DAILY_LIMIT || 100);
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100000) throw new Error("Invalid daily quota");
+  if (!env.RATE_LIMITS) throw new Error("Quota storage unavailable");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([env.AUTH_ISSUER, subject])));
+  const userKey = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, "0")).join("");
+  const day = Math.floor(Date.now() / 86400000);
+  const result = await env.RATE_LIMITS.prepare(
+    "INSERT INTO api_user_daily_quotas (user_key, day_start, request_count) VALUES (?, ?, 1) " +
+    "ON CONFLICT(user_key, day_start) DO UPDATE SET request_count = request_count + 1 RETURNING request_count"
+  ).bind(userKey, day).first();
+  if (!result || typeof result.request_count !== "number") throw new Error("Quota storage did not return a counter");
+  return { allowed: result.request_count <= limit, limit, retryAfter: 86400 - (Math.floor(Date.now() / 1000) % 86400) };
+}
 function cleanText(value, max = 1200) {
   return String(value || "").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim().slice(0,max);
 }
@@ -178,6 +194,7 @@ export default {
     if (!env.RATE_LIMITS) return;
     const cutoff = Math.floor(Date.now() / 60000) - 2;
     await env.RATE_LIMITS.prepare("DELETE FROM api_rate_limits WHERE window_start < ?").bind(cutoff).run();
+    await env.RATE_LIMITS.prepare("DELETE FROM api_user_daily_quotas WHERE day_start < ?").bind(Math.floor(Date.now()/86400000)-30).run();
   },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -198,6 +215,17 @@ export default {
     if (!rate.allowed) {
       const limited = response({error:"Rate limit reached. Please try again shortly.",limit:rate.limit,retryAfter:rate.retryAfter},429,origin);
       limited.headers.set("Retry-After",String(rate.retryAfter));
+      return limited;
+    }
+    let quota;
+    try {
+      quota = await enforceUserQuota(env, auth.subject);
+    } catch {
+      return response({error:"User quota protection is temporarily unavailable."},503,origin);
+    }
+    if (!quota.allowed) {
+      const limited = response({error:"Daily user quota reached.",limit:quota.limit,retryAfter:quota.retryAfter},429,origin);
+      limited.headers.set("Retry-After",String(quota.retryAfter));
       return limited;
     }
     const contentLength = Number(request.headers.get("Content-Length") || 0);
