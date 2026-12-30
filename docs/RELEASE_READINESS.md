@@ -8,6 +8,7 @@ Status: **Pre-release testing — not approved for public launch**
 - [x] Twelve primary HTML pages have canonical URLs, Open Graph metadata, and Twitter summary metadata.
 - [x] Added a shared SVG favicon.
 - [x] Added a custom, accessible 404 page.
+- [x] Added a public-facing operational data and privacy overview, linked from the homepage, NexSearch, and NexLabs.
 - [x] Expanded Cloudflare Pages baseline response headers across the site: MIME sniffing protection, referrer policy, frame protection, and a restrictive permissions policy.
 - [x] Preserved the existing NexLabs Content Security Policy rather than applying it globally, because other pages call the Nexoras AI Worker and use browser APIs.
 - [x] Nexoras AI Worker version 8 is deployed to 100% of traffic. The version includes source relevance filtering, a larger Crossref retrieval set, evidence-grounded answer instructions, and a clear no-relevant-results response.
@@ -20,8 +21,9 @@ Status: **Pre-release testing — not approved for public launch**
 - [ ] Verify that Cloudflare Pages has deployed the newest GitHub commits and that the response headers are present on the production host.
 - [ ] Run real browser tests on desktop and mobile for navigation, AI chat modes, NexSearch, voice narration, Academy progress, print/PDF flows, NexLabs account flows, and all forms.
 - [ ] Re-run live AI quality tests across ordinary chat, research, education, and source relevance. A generated response alone is not proof of answer accuracy.
-- [ ] Publish a complete privacy notice and terms after confirming provider retention/logging terms and the data deletion process.
-- [ ] NexLabs supports email/password account creation and stores account sessions in browser local storage; experiment records are stored in Supabase. Confirm account deletion, support handling, age-appropriate consent, and the privacy notice before inviting public users.
+- [ ] Complete and legally review the current data/privacy overview and terms after confirming provider retention/logging terms and the data deletion process.
+- [x] Paused new NexLabs cloud account creation pending privacy and deletion readiness; existing sign-in and local browser mode remain available.
+- [ ] NexLabs session tokens are stored in browser local storage and experiment records are stored in Supabase. Confirm account deletion, support handling, age-appropriate consent, and the privacy notice before inviting public users.
 - [ ] Add a verified support/privacy contact. The homepage contact form currently prepares an email draft but does not deliver a message to a configured Nexoras support address.
 - [ ] Decide and configure a custom domain if one is available. Cloudflare currently lists only the `nexoras-afi.pages.dev` hostname.
 - [ ] Review operational limits, AI usage costs, monitoring, and incident response before inviting a large audience.
