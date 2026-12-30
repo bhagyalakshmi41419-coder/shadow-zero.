@@ -9,10 +9,15 @@ const MODES = {
   creative: "Mode: Creative AI. Help brainstorm and create original writing, names, concepts, stories, and creative plans. Follow the requested tone and format while avoiding copying protected text.",
   analysis: "Mode: Analysis AI. Analyze information the user provides, organize it into findings, assumptions, strengths, limitations, and practical next steps. Do not pretend to have read files or data that were not provided."
 };
+const ALLOWED_BROWSER_ORIGINS = new Set([
+  "https://nexoras-afi.pages.dev",
+  "https://press-launch-prep.nexoras-afi.pages.dev"
+]);
+
 function allowedOrigin(origin) {
-  if (!origin) return true;
-  if (origin === "https://nexoras-afi.pages.dev") return true;
-  return /^https:\/\/[a-z0-9-]+\.nexoras-afi\.pages\.dev$/.test(origin);
+  // Requests without an Origin header are non-browser clients; browser origins
+  // must match an explicitly approved deployment origin.
+  return !origin || ALLOWED_BROWSER_ORIGINS.has(origin);
 }
 function response(data, status = 200, origin = "") {
   const headers = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Vary":"Origin"};
