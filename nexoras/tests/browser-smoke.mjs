@@ -61,7 +61,16 @@ try {
         if (result.scrollWidth > result.width + 2) throw new Error("Horizontal overflow: " + result.scrollWidth + "px on " + result.width + "px viewport; offenders: " + JSON.stringify(result.overflowElements));
         if (result.imageFailures.length) throw new Error("Broken images: " + result.imageFailures.join(", "));
         console.log("PASS " + viewport.name + " " + route + " | " + result.title);
-        if (route === "/" || route === "/press.html" || route === "/privacy.html") {
+        if (route === "/" || route === "/press.html" || route === "/privacy.html" || route === "/nexcloud.html" || route === "/ai-academy.html") {
+          await page.evaluate(async () => {
+            const step = Math.max(400, Math.floor(window.innerHeight * 0.75));
+            for (let y = 0; y < document.body.scrollHeight; y += step) {
+              window.scrollTo(0, y);
+              await new Promise(resolve => setTimeout(resolve, 60));
+            }
+            window.scrollTo(0, 0);
+          });
+          await page.waitForTimeout(500);
           await page.screenshot({ path: "test-results/" + viewport.name + route.replaceAll("/", "_") + ".png", fullPage: true });
         }
       } catch (error) {
