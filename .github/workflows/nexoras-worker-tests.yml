@@ -1,0 +1,31 @@
+name: Nexoras Worker API tests
+
+on:
+  pull_request:
+    paths:
+      - "nexoras/worker-api/**"
+      - ".github/workflows/nexoras-worker-tests.yml"
+  push:
+    branches:
+      - press-launch-prep
+    paths:
+      - "nexoras/worker-api/**"
+      - ".github/workflows/nexoras-worker-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    name: Worker API unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Worker API tests
+        working-directory: nexoras/worker-api
+        run: node --test test/worker.test.mjs

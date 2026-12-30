@@ -61,6 +61,28 @@ test("rejects unapproved browser origins", async () => {
   assert.equal(response.status, 403);
 });
 
+test("allows only the canonical production and approved preview origins", async () => {
+  for (const origin of [
+    "https://nexoras-afi.pages.dev",
+    "https://press-launch-prep.nexoras-afi.pages.dev"
+  ]) {
+    const response = await worker.fetch(makeRequest("/chat", undefined, { origin }), environment());
+    assert.equal(response.status, 200, origin);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin);
+  }
+});
+
+test("rejects other Pages preview subdomains", async () => {
+  for (const origin of [
+    "https://random-preview.nexoras-afi.pages.dev",
+    "https://another-branch.nexoras-afi.pages.dev"
+  ]) {
+    const response = await worker.fetch(makeRequest("/chat", undefined, { origin }), environment());
+    assert.equal(response.status, 403, origin);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+  }
+});
+
 test("rejects malformed JSON before model execution", async () => {
   const response = await worker.fetch(makeRequest("/chat", null, { raw: "{" }), environment());
   assert.equal(response.status, 400);
@@ -130,6 +152,37 @@ test("accepts a valid OIDC RS256 token before running chat", async () => {
   globalThis.fetch = async () => Response.json({ keys: [jwk] });
   try {
     const token = await signedToken(pair.privateKey, { iss: "https://identity.example/", aud: "nexoras-api", sub: "user-123", exp: Math.floor(Date.now()/1000)+300 });
+    const request = makeRequest("/chat", undefined, { headers: { Authorization: "Bearer " + token } });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+async function authEs256Fixture() {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  jwk.kid = "test-es256-key";
+  jwk.use = "sig";
+  jwk.alg = "ES256";
+  const env = environment({ AUTH_REQUIRED: "true", AUTH_ISSUER: "https://identity.example/", AUTH_AUDIENCE: "nexoras-api", AUTH_JWKS_URL: "https://identity.example/.well-known/jwks.json" });
+  return { pair, jwk, env };
+}
+async function signedEs256Token(privateKey, claims, kid = "test-es256-key") {
+  const header = encodeBase64Url(JSON.stringify({ alg: "ES256", typ: "JWT", kid }));
+  const payload = encodeBase64Url(JSON.stringify(claims));
+  const data = header + "." + payload;
+  const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, new TextEncoder().encode(data));
+  return data + "." + encodeBase64Url(signature);
+}
+
+test("accepts a valid Supabase-compatible ES256 token before running chat", async () => {
+  const { pair, jwk, env } = await authEs256Fixture();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ keys: [jwk] });
+  try {
+    const token = await signedEs256Token(pair.privateKey, { iss: "https://identity.example/", aud: "nexoras-api", sub: "user-es256", exp: Math.floor(Date.now()/1000)+300 });
     const request = makeRequest("/chat", undefined, { headers: { Authorization: "Bearer " + token } });
     const response = await worker.fetch(request, env);
     assert.equal(response.status, 200);
@@ -216,7 +269,47 @@ test("blocks the sixth research request in one minute for one IP", async () => {
   }
 });
 
-test("fails closed when D1 rate-limit storage is unavailable", async () => {
+test("uses the existing Cloudflare Rate Limiting binding when D1 is not configured", async () => {
+  let count = 0;
+  const keys = new Set();
+  const env = environment({
+    RATE_LIMITS: undefined,
+    API_LIMITER: {
+      async limit({ key }) {
+        keys.add(key);
+        count += 1;
+        return { success: count <= 20 };
+      }
+    }
+  });
+  let last;
+  for (let i = 0; i < 21; i++) {
+    last = await worker.fetch(makeRequest(), env);
+  }
+  assert.equal(last.status, 429);
+  assert.equal(keys.size, 1);
+  assert.ok([...keys][0].startsWith("/chat:"));
+});
+
+test("prefixes staging rate-limit keys so staging does not share production counters", async () => {
+  const keys = [];
+  const env = environment({
+    RATE_LIMIT_PREFIX: "nexoras-staging",
+    RATE_LIMITS: undefined,
+    API_LIMITER: {
+      async limit({ key }) {
+        keys.push(key);
+        return { success: true };
+      }
+    }
+  });
+  const response = await worker.fetch(makeRequest(), env);
+  assert.equal(response.status, 200);
+  assert.equal(keys.length, 1);
+  assert.ok(keys[0].startsWith("nexoras-staging:/chat:"));
+});
+
+test("fails closed when no rate-limit binding is configured", async () => {
   const response = await worker.fetch(makeRequest(), environment({ RATE_LIMITS: undefined }));
   assert.equal(response.status, 503);
 });

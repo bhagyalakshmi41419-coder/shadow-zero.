@@ -1,0 +1,39 @@
+name: Nexoras staging Worker smoke tests
+
+on:
+  pull_request:
+    paths:
+      - "nexoras/worker-api/**"
+      - "nexoras/tests/staging-api-smoke.test.mjs"
+      - ".github/workflows/nexoras-staging-api-smoke.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "nexoras/worker-api/**"
+      - "nexoras/tests/staging-api-smoke.test.mjs"
+      - ".github/workflows/nexoras-staging-api-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  staging-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for staging Worker to become healthy
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent https://nexoras-ai-api-staging.bhagyalakshmi41419.workers.dev/ >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Staging Worker health endpoint did not become available"
+          exit 1
+      - name: Test staging API, CORS and authentication gate
+        run: node --test nexoras/tests/staging-api-smoke.test.mjs

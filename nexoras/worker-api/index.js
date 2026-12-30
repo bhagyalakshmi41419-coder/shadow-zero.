@@ -9,10 +9,15 @@ const MODES = {
   creative: "Mode: Creative AI. Help brainstorm and create original writing, names, concepts, stories, and creative plans. Follow the requested tone and format while avoiding copying protected text.",
   analysis: "Mode: Analysis AI. Analyze information the user provides, organize it into findings, assumptions, strengths, limitations, and practical next steps. Do not pretend to have read files or data that were not provided."
 };
+const ALLOWED_BROWSER_ORIGINS = new Set([
+  "https://nexoras-afi.pages.dev",
+  "https://press-launch-prep.nexoras-afi.pages.dev"
+]);
+
 function allowedOrigin(origin) {
-  if (!origin) return true;
-  if (origin === "https://nexoras-afi.pages.dev") return true;
-  return /^https:\/\/[a-z0-9-]+\.nexoras-afi\.pages\.dev$/.test(origin);
+  // Requests without an Origin header are non-browser clients; browser origins
+  // must match an explicitly approved deployment origin.
+  return !origin || ALLOWED_BROWSER_ORIGINS.has(origin);
 }
 function response(data, status = 200, origin = "") {
   const headers = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Vary":"Origin"};
@@ -44,7 +49,8 @@ async function authenticateRequest(request, env) {
     protectedHeader = decodeJwtPart(parts[0]);
     claims = decodeJwtPart(parts[1]);
   } catch { return { ok: false }; }
-  if (protectedHeader.alg !== "RS256" || typeof protectedHeader.kid !== "string" ||
+  const algorithm = protectedHeader.alg;
+  if (!["RS256", "ES256"].includes(algorithm) || typeof protectedHeader.kid !== "string" ||
       typeof claims.sub !== "string" || !claims.sub ||
       typeof claims.exp !== "number" || claims.exp <= Math.floor(Date.now()/1000) ||
       (typeof claims.nbf === "number" && claims.nbf > Math.floor(Date.now()/1000)) ||
@@ -59,32 +65,57 @@ async function authenticateRequest(request, env) {
     const jwksResponse = await fetch(jwksUrl.toString(), { headers: { Accept: "application/json" } });
     if (!jwksResponse.ok) return { ok: false };
     const jwks = await jwksResponse.json();
-    const jwk = (jwks.keys || []).find(key => key.kid === protectedHeader.kid && key.kty === "RSA" && key.use !== "enc" && (!key.alg || key.alg === "RS256"));
+    const jwk = (jwks.keys || []).find(key =>
+      key.kid === protectedHeader.kid &&
+      key.use !== "enc" &&
+      (algorithm === "RS256"
+        ? key.kty === "RSA" && (!key.alg || key.alg === "RS256")
+        : key.kty === "EC" && key.crv === "P-256" && (!key.alg || key.alg === "ES256"))
+    );
     if (!jwk) return { ok: false };
-    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const importAlgorithm = algorithm === "RS256"
+      ? { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }
+      : { name: "ECDSA", namedCurve: "P-256" };
+    const verifyAlgorithm = algorithm === "RS256"
+      ? "RSASSA-PKCS1-v1_5"
+      : { name: "ECDSA", hash: "SHA-256" };
+    const key = await crypto.subtle.importKey("jwk", jwk, importAlgorithm, false, ["verify"]);
     const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
     const signature = base64UrlToBytes(parts[2]);
-    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signed);
+    const valid = await crypto.subtle.verify(verifyAlgorithm, key, signature, signed);
     return valid ? { ok: true, subject: claims.sub } : { ok: false };
   } catch { return { ok: false }; }
 }
 
 async function enforceRateLimit(request, env, route) {
-  if (!env.RATE_LIMITS) throw new Error("Rate-limit storage is not configured");
   const address = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(address));
   const fingerprint = Array.from(new Uint8Array(digest)).slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("");
-  const now = Math.floor(Date.now()/60000);
-  const bucket = route + ":" + fingerprint;
-  const limit = route === "/research" ? 5 : 12;
-  const result = await env.RATE_LIMITS.prepare(
-    "INSERT INTO api_rate_limits (bucket, window_start, request_count) VALUES (?, ?, 1) " +
-    "ON CONFLICT(bucket) DO UPDATE SET " +
-    "request_count = CASE WHEN api_rate_limits.window_start = excluded.window_start THEN api_rate_limits.request_count + 1 ELSE 1 END, " +
-    "window_start = excluded.window_start RETURNING request_count"
-  ).bind(bucket, now).first();
-  if (!result || typeof result.request_count !== "number") throw new Error("Rate-limit storage did not return a counter");
-  return {allowed:result.request_count <= limit, retryAfter:60-(Math.floor(Date.now()/1000)%60), limit};
+  const prefix = typeof env.RATE_LIMIT_PREFIX === "string" ? env.RATE_LIMIT_PREFIX.trim().slice(0,40) : "";
+  const bucket = (prefix ? prefix + ":" : "") + route + ":" + fingerprint;
+
+  // Prefer D1 when configured; retain compatibility with the live Cloudflare
+  // Rate Limiting binding for anonymous traffic and staging environments.
+  if (env.RATE_LIMITS) {
+    const now = Math.floor(Date.now()/60000);
+    const limit = route === "/research" ? 5 : 12;
+    const result = await env.RATE_LIMITS.prepare(
+      "INSERT INTO api_rate_limits (bucket, window_start, request_count) VALUES (?, ?, 1) " +
+      "ON CONFLICT(bucket) DO UPDATE SET " +
+      "request_count = CASE WHEN api_rate_limits.window_start = excluded.window_start THEN api_rate_limits.request_count + 1 ELSE 1 END, " +
+      "window_start = excluded.window_start RETURNING request_count"
+    ).bind(bucket, now).first();
+    if (!result || typeof result.request_count !== "number") throw new Error("Rate-limit storage did not return a counter");
+    return {allowed:result.request_count <= limit, retryAfter:60-(Math.floor(Date.now()/1000)%60), limit};
+  }
+
+  if (env.API_LIMITER && typeof env.API_LIMITER.limit === "function") {
+    const result = await env.API_LIMITER.limit({ key: bucket });
+    if (!result || typeof result.success !== "boolean") throw new Error("Cloudflare rate limiter returned an invalid result");
+    return { allowed: result.success, retryAfter: 60, limit: 20 };
+  }
+
+  throw new Error("Rate-limit protection is not configured");
 }
 // Daily quotas apply only to verified identities; anonymous traffic remains IP-limited.
 async function enforceUserQuota(env, subject) {
