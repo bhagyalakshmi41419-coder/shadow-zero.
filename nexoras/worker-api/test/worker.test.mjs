@@ -145,6 +145,43 @@ test("rejects a token with the wrong audience", async () => {
   assert.equal(response.status, 401);
 });
 
+test("enforces daily quotas independently for verified users", async () => {
+  const { pair, jwk, env } = await authFixture();
+  env.USER_DAILY_LIMIT = "1";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ keys: [jwk] });
+  try {
+    const claims = { iss: "https://identity.example/", aud: "nexoras-api", exp: Math.floor(Date.now()/1000)+300 };
+    const tokenA = await signedToken(pair.privateKey, { ...claims, sub: "user-a" });
+    const tokenB = await signedToken(pair.privateKey, { ...claims, sub: "user-b" });
+    const call = token => worker.fetch(makeRequest("/chat", undefined, { headers: { Authorization: "Bearer " + token } }), env);
+    assert.equal((await call(tokenA)).status, 200);
+    const limited = await call(tokenA);
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get("Retry-After")) > 0);
+    assert.equal((await call(tokenB)).status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fails closed if authenticated quota storage fails", async () => {
+  const { pair, jwk, env } = await authFixture();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ keys: [jwk] });
+  const originalDb = env.RATE_LIMITS;
+  env.RATE_LIMITS = { prepare(sql) {
+    if (sql.includes("api_user_daily_quotas")) throw new Error("missing migration");
+    return originalDb.prepare(sql);
+  }};
+  try {
+    const token = await signedToken(pair.privateKey, { iss: "https://identity.example/", aud: "nexoras-api", sub: "user-a", exp: Math.floor(Date.now()/1000)+300 });
+    assert.equal((await worker.fetch(makeRequest("/chat", undefined, { headers: { Authorization: "Bearer " + token } }), env)).status, 503);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("returns a model response for a valid chat request", async () => {
   const response = await worker.fetch(makeRequest(), environment());
   assert.equal(response.status, 200);
@@ -184,16 +221,17 @@ test("fails closed when D1 rate-limit storage is unavailable", async () => {
   assert.equal(response.status, 503);
 });
 
-test("scheduled cleanup removes expired rate-limit records", async () => {
-  let statement;
+test("scheduled cleanup removes expired rate-limit and quota records", async () => {
+  const statements = [];
   const env = {
     RATE_LIMITS: {
       prepare(sql) {
-        statement = sql;
+        statements.push(sql);
         return { bind(cutoff) { return { async run() { return { success: true, cutoff }; } }; } };
       }
     }
   };
   await worker.scheduled({}, env);
-  assert.match(statement, /DELETE FROM api_rate_limits WHERE window_start < \\?/);
+  assert.ok(statements.some(sql => sql.includes("DELETE FROM api_rate_limits")));
+  assert.ok(statements.some(sql => sql.includes("DELETE FROM api_user_daily_quotas")));
 });
