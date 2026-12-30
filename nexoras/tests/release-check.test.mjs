@@ -58,6 +58,45 @@ test("every sitemap page has a concise title, description and mobile metadata", 
   }
 });
 
+
+test("sitemap pages have no broken local links or in-page anchors", async () => {
+  const xml = await read("sitemap.xml");
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  const pages = new Map();
+  for (const value of urls) {
+    const url = new URL(value);
+    const current = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+    pages.set(current, await read(current));
+  }
+  for (const [current, source] of pages) {
+    const html = source
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+      .replace(/<textarea\b[^>]*>[\s\S]*?<\/textarea>/gi, "");
+    for (const match of html.matchAll(/<a\b[^>]*\bhref=["']([^"']*)["'][^>]*>/gi)) {
+      const href = match[1].trim();
+      if (!href || /^(https?:|mailto:|tel:|javascript:|data:)/i.test(href)) continue;
+      const parts = href.split("#");
+      const pathPart = parts[0].split("?")[0];
+      let target = pathPart.replace(/^\/+/, "").replace(/^\.\//, "") || current;
+      if (target.endsWith("/")) target += "index.html";
+      assert.ok(!target.split("/").includes(".."), current + " has an unsafe local link: " + href);
+      await access(join(root, target));
+      if (parts[1]) {
+        const targetHtml = pages.get(target) || await read(target);
+        const fragment = parts[1];
+        assert.ok(
+          targetHtml.includes('id="' + fragment + '"') ||
+          targetHtml.includes("id='" + fragment + "'") ||
+          targetHtml.includes('name="' + fragment + '"') ||
+          targetHtml.includes("name='" + fragment + "'"),
+          current + " links to a missing anchor: " + href
+        );
+      }
+    }
+  }
+});
+
 test("robots.txt advertises the canonical sitemap", async () => {
   const robots = await read("robots.txt");
   assert.match(robots, /Sitemap:\s*https:\/\/nexoras-afi\.pages\.dev\/sitemap\.xml/i);
