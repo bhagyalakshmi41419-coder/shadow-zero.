@@ -7,7 +7,7 @@ on:
       - ".github/workflows/nexoras-browser-smoke.yml"
   push:
     branches:
-      - press-launch-prep
+      - main
     paths:
       - "nexoras/**"
       - ".github/workflows/nexoras-browser-smoke.yml"
