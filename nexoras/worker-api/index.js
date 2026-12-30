@@ -78,7 +78,8 @@ async function enforceRateLimit(request, env, route) {
   const address = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(address));
   const fingerprint = Array.from(new Uint8Array(digest)).slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("");
-  const bucket = route + ":" + fingerprint;
+  const prefix = typeof env.RATE_LIMIT_PREFIX === "string" ? env.RATE_LIMIT_PREFIX.trim().slice(0,40) : "";
+  const bucket = (prefix ? prefix + ":" : "") + route + ":" + fingerprint;
 
   // Prefer D1 when configured; retain compatibility with the live Cloudflare
   // Rate Limiting binding for anonymous traffic and staging environments.
