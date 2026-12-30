@@ -12,6 +12,25 @@ const viewports = [
   { name: "mobile", width: 390, height: 844 }
 ];
 
+const deploymentMarkers = [
+  ["/", "@media(max-width:1500px){.links{display:none"],
+  ["/nexcloud.html", "grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0;overflow-x:hidden"],
+  ["/ai-academy.html", ".lang{width:72px;min-width:0;max-width:72px"]
+];
+let previewReady = false;
+for (let attempt = 0; attempt < 36 && !previewReady; attempt++) {
+  try {
+    const checks = await Promise.all(deploymentMarkers.map(async ([route, marker]) => {
+      const response = await fetch(new URL(route, base), { cache: "no-store" });
+      if (!response.ok) return false;
+      return (await response.text()).includes(marker);
+    }));
+    previewReady = checks.every(Boolean);
+  } catch {}
+  if (!previewReady) await new Promise(resolve => setTimeout(resolve, 5000));
+}
+if (!previewReady) throw new Error("The Pages preview did not update to the current mobile-layout fixes within 3 minutes.");
+
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 try {
