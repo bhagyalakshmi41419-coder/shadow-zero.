@@ -160,6 +160,37 @@ test("accepts a valid OIDC RS256 token before running chat", async () => {
   }
 });
 
+async function authEs256Fixture() {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  jwk.kid = "test-es256-key";
+  jwk.use = "sig";
+  jwk.alg = "ES256";
+  const env = environment({ AUTH_REQUIRED: "true", AUTH_ISSUER: "https://identity.example/", AUTH_AUDIENCE: "nexoras-api", AUTH_JWKS_URL: "https://identity.example/.well-known/jwks.json" });
+  return { pair, jwk, env };
+}
+async function signedEs256Token(privateKey, claims, kid = "test-es256-key") {
+  const header = encodeBase64Url(JSON.stringify({ alg: "ES256", typ: "JWT", kid }));
+  const payload = encodeBase64Url(JSON.stringify(claims));
+  const data = header + "." + payload;
+  const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, new TextEncoder().encode(data));
+  return data + "." + encodeBase64Url(signature);
+}
+
+test("accepts a valid Supabase-compatible ES256 token before running chat", async () => {
+  const { pair, jwk, env } = await authEs256Fixture();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ keys: [jwk] });
+  try {
+    const token = await signedEs256Token(pair.privateKey, { iss: "https://identity.example/", aud: "nexoras-api", sub: "user-es256", exp: Math.floor(Date.now()/1000)+300 });
+    const request = makeRequest("/chat", undefined, { headers: { Authorization: "Bearer " + token } });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("rejects a token with the wrong audience", async () => {
   const { pair, env } = await authFixture();
   const token = await signedToken(pair.privateKey, { iss: "https://identity.example/", aud: "wrong-api", sub: "user-123", exp: Math.floor(Date.now()/1000)+300 });
