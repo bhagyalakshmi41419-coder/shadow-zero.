@@ -1,0 +1,57 @@
+import { chromium } from "playwright";
+
+const base = process.env.NEXORAS_PREVIEW_URL || "https://press-launch-prep.nexoras-afi.pages.dev";
+const routes = [
+  "/", "/press.html", "/privacy.html", "/nexlabs.html", "/nexsearch.html",
+  "/nexcloud.html", "/nexdev.html", "/nexos.html", "/ai-academy.html",
+  "/ai-awareness-kit.html", "/ai-future.html", "/ai-outreach.html", "/ai-skills-lab.html",
+  "/ecosystem.html"
+];
+const viewports = [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "mobile", width: 390, height: 844 }
+];
+
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+try {
+  for (const viewport of viewports) {
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    const page = await context.newPage();
+    for (const route of routes) {
+      const url = new URL(route, base).toString();
+      try {
+        const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+        if (!response || response.status() >= 400) throw new Error("HTTP " + (response?.status() ?? "no response"));
+        const result = await page.evaluate(() => {
+          const root = document.documentElement;
+          const body = document.body;
+          return {
+            title: document.title,
+            h1: document.querySelectorAll("h1").length,
+            width: window.innerWidth,
+            scrollWidth: Math.max(root.scrollWidth, body?.scrollWidth || 0),
+            imageFailures: [...document.images].filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc || image.src)
+          };
+        });
+        if (!result.title) throw new Error("Missing page title");
+        if (result.scrollWidth > result.width + 2) throw new Error("Horizontal overflow: " + result.scrollWidth + "px on " + result.width + "px viewport");
+        if (result.imageFailures.length) throw new Error("Broken images: " + result.imageFailures.join(", "));
+        console.log("PASS " + viewport.name + " " + route + " | " + result.title);
+        if (route === "/" || route === "/press.html" || route === "/privacy.html") {
+          await page.screenshot({ path: "test-results/" + viewport.name + route.replaceAll("/", "_") + ".png", fullPage: true });
+        }
+      } catch (error) {
+        failures.push(viewport.name + " " + route + ": " + error.message);
+        console.error("FAIL " + viewport.name + " " + route + " | " + error.message);
+      }
+    }
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+if (failures.length) {
+  console.error("\nBrowser QA failures:\n" + failures.join("\n"));
+  process.exitCode = 1;
+}
