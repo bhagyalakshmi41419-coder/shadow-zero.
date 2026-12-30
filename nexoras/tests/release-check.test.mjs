@@ -102,6 +102,33 @@ test("robots.txt advertises the canonical sitemap", async () => {
   assert.match(robots, /Sitemap:\s*https:\/\/nexoras-afi\.pages\.dev\/sitemap\.xml/i);
 });
 
+
+test("sitemap pages provide accessible names for form controls", async () => {
+  const xml = await read("sitemap.xml");
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  for (const value of urls) {
+    const url = new URL(value);
+    const page = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+    const html = (await read(page))
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
+    const labelFor = new Set([...html.matchAll(/<label\b[^>]*\bfor=["']([^"']+)["']/gi)].map((match) => match[1]));
+    for (const match of html.matchAll(/<(input|textarea|select)\b[^>]*>/gi)) {
+      const tag = match[0];
+      const type = tag.match(/\btype=["']([^"']+)["']/i)?.[1]?.toLowerCase();
+      if (type === "hidden" || /\bhidden(?:\s|>|=)/i.test(tag)) continue;
+      const id = tag.match(/\bid=["']([^"']+)["']/i)?.[1];
+      const before = html.slice(0, match.index);
+      const lastLabel = before.lastIndexOf("<label");
+      const lastLabelEnd = before.lastIndexOf("</label>");
+      const wrappedByLabel = lastLabel > lastLabelEnd && html.indexOf("</label>", match.index) !== -1;
+      const named = /\baria-label\s*=|\baria-labelledby\s*=|\btitle\s*=/i.test(tag) ||
+        (id && labelFor.has(id)) || wrappedByLabel;
+      assert.ok(named, page + " contains an unnamed form control: " + tag.slice(0, 100));
+    }
+  }
+});
+
 test("public project pages do not expose the founder's full personal name", async () => {
   for (const name of ["index.html", "press.html"]) {
     const html = await read(name);
