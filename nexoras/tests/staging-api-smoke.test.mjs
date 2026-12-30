@@ -59,4 +59,8 @@ test("Supabase publishes a JWKS endpoint and the current verifier's supported ke
   const algorithms = jwks.keys.map(key => key.alg || (key.kty === "RSA" ? "RS256-compatible RSA key" : key.kty + (key.crv ? "/" + key.crv : "")));
   console.log("Supabase JWKS key types (no key material logged):", algorithms);
   assert.ok(jwks.keys.length > 0, "JWKS must expose at least one public signing key");
+  assert.ok(
+    jwks.keys.some(key => key.kty === "RSA" && key.use !== "enc" && (!key.alg || key.alg === "RS256")),
+    "The current staging verifier accepts RS256 only, but Supabase JWKS exposes no compatible RSA signing key"
+  );
 });
