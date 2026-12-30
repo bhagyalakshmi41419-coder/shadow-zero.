@@ -11,8 +11,9 @@ Status: **Pre-release testing — not approved for public launch**
 - [x] Expanded Cloudflare Pages baseline response headers across the site: MIME sniffing protection, referrer policy, frame protection, and a restrictive permissions policy.
 - [x] Preserved the existing NexLabs Content Security Policy rather than applying it globally, because other pages call the Nexoras AI Worker and use browser APIs.
 - [x] Nexoras AI Worker version 8 is deployed to 100% of traffic. The version includes source relevance filtering, a larger Crossref retrieval set, evidence-grounded answer instructions, and a clear no-relevant-results response.
-- [x] Supabase security check returned no findings. RLS is enabled on the four inspected public tables. NexLabs experiment policies restrict reads, inserts, updates, and deletes to the authenticated owner (`auth.uid() = user_id`).
-- [x] Latest previously inspected Cloudflare Pages production deployment completed successfully. The new commits below still require their own deployment verification.
+- [x] Supabase RLS is enabled on the four inspected public tables. NexLabs experiment policies restrict reads, inserts, updates, and deletes to the authenticated owner (`auth.uid() = user_id`). The four Supabase RLS performance warnings were fixed with migration `20261230024707_optimize_auth_rls_initplan_policies`; a fresh all-category advisor check returned no findings.
+- [x] Static JavaScript syntax checks passed for all 12 primary HTML pages; the audited internal page/file links resolve to known project assets.
+- [x] Latest previously inspected Cloudflare Pages production deployment completed successfully. The final grouped commit still requires its own deployment verification.
 
 ## Required before public beta
 
