@@ -44,3 +44,39 @@ body[data-theme="dark"] .welcome .suggestion {background:rgba(30,41,59,.85);colo
   .welcome .welcome-mark::before,.welcome .welcome-mark::after{animation:none!important}
   .welcome .suggestion:hover{transform:none}
 }
+
+/* NexGPT Infinity-inspired hero */
+.nex-hero-core{width:150px;height:150px;margin:26px auto 20px;position:relative;display:grid;place-items:center;isolation:isolate}
+.nex-core-globe{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 34px Manrope,sans-serif;background:radial-gradient(circle at 32% 25%,#8be9ff 0,#3978e9 25%,#182d68 65%,#10152f 100%);box-shadow:inset -8px -9px 20px #090f2b99,0 0 25px #3988ff99,0 0 58px #6d4bff55;animation:nex-core-breathe 4s ease-in-out infinite}
+.nex-core-orbit{position:absolute;border:1px solid rgba(59,130,246,.38);border-radius:50%;inset:8px;box-shadow:0 0 14px #60a5fa20}
+.orbit-one{transform:rotate(28deg) scaleY(.42);animation:nex-core-spin 12s linear infinite}
+.orbit-two{transform:rotate(-48deg) scaleY(.62);border-color:rgba(139,92,246,.45);animation:nex-core-spin 16s linear infinite reverse}
+.orbit-three{inset:0;transform:rotate(70deg) scaleY(.28);border-style:dashed;animation:nex-core-spin 22s linear infinite}
+.nex-core-node{position:absolute;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:#fff;color:#315ed0;border:1px solid #bfdbfe;box-shadow:0 4px 18px #3b82f633;font-size:14px}
+.node-a{top:3px;right:18px}.node-b{bottom:8px;left:9px}.node-c{bottom:4px;right:13px}
+.nex-home-kicker{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 16px;color:#64748b;font-size:10px;font-weight:800;letter-spacing:2px}
+.nex-live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px #22c55e20;animation:nex-dot-pulse 2s infinite}
+.nex-home-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;width:min(700px,100%);margin:0 auto 22px;text-align:left}
+.nex-home-card{display:flex;align-items:center;gap:10px;min-width:0;padding:14px 12px;border:1px solid rgba(99,130,190,.2);border-radius:17px;text-decoration:none;color:inherit;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(240,246,255,.74));box-shadow:0 8px 24px rgba(37,99,235,.06);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.nex-home-card:hover{transform:translateY(-4px);border-color:#8bb8ff;box-shadow:0 14px 30px rgba(37,99,235,.13)}
+.nex-card-icon{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#e0f2fe,#ede9fe);color:#3659bb;font-size:19px}
+.nex-home-card b{display:block;font-size:13px;font-weight:800;color:#172554}
+.nex-home-card small{display:block;margin-top:4px;color:#64748b;font-size:10px;line-height:1.35}
+.nex-card-arrow{margin-left:auto;color:#7184b4;font-size:16px}
+body[data-theme="dark"] .nex-home-card{background:linear-gradient(145deg,rgba(30,41,59,.94),rgba(25,35,63,.86));border-color:#47556980}
+body[data-theme="dark"] .nex-home-card b{color:#e2e8f0}
+body[data-theme="dark"] .nex-home-card small,.nex-home-kicker{color:#94a3b8}
+body[data-theme="dark"] .nex-card-icon{background:linear-gradient(145deg,#164e63,#3730a3);color:#e0f2fe}
+@keyframes nex-core-spin{to{rotate:360deg}}
+@keyframes nex-core-breathe{0%,100%{transform:scale(.96);filter:brightness(.95)}50%{transform:scale(1.06);filter:brightness(1.2)}}
+@keyframes nex-dot-pulse{50%{box-shadow:0 0 0 7px #22c55e12}}
+@media(max-width:760px){
+ .nex-hero-core{width:120px;height:120px;margin:20px auto 16px}
+ .nex-core-globe{width:62px;height:62px;font-size:28px}
+ .nex-core-node{width:23px;height:23px}
+ .nex-home-kicker{font-size:9px;letter-spacing:1.4px;margin-bottom:12px}
+ .nex-home-cards{grid-template-columns:1fr;gap:8px;margin-bottom:18px;max-width:440px}
+ .nex-home-card{padding:10px 12px;min-height:58px;border-radius:14px}
+ .nex-home-card small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.nex-core-globe,.nex-core-orbit,.nex-live-dot{animation:none!important}}
