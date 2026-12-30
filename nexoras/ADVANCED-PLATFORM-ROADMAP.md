@@ -12,7 +12,7 @@ Last updated: 2026-12-30
 - Verified identities receive an atomic daily request counter keyed by a SHA-256 digest of issuer and subject. Default limit is 100 requests per UTC day; `USER_DAILY_LIMIT` can set an integer from 1 to 100000. The existing per-IP limit still applies.
 - Quota storage failures return 503; exhausted quotas return 429 with Retry-After. Scheduled cleanup removes quota records older than 30 days.
 - Quotas apply only when authentication is enabled and a token is verified. Anonymous traffic remains IP-limited only. Apply the migration before enabling this version in staging; production remains unchanged.
-- Added tests for per-user isolation and fail-closed storage handling. Live D1 and identity-provider integration testing remain pending.
+- GitHub Actions run 52657932126 passed 15/15 tests, including per-user isolation and fail-closed storage handling. Live D1 and identity-provider integration testing remain pending.
 
 ### 2026-12-30 — authentication gate implementation
 - Added an optional OIDC-compatible RS256 bearer-token verifier to the tracked AI Worker. It validates signature against an HTTPS JWKS endpoint and checks issuer, audience, subject, expiry and not-before claims.
