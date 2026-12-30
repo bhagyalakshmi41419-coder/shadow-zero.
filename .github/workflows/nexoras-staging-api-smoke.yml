@@ -8,7 +8,7 @@ on:
       - ".github/workflows/nexoras-staging-api-smoke.yml"
   push:
     branches:
-      - press-launch-prep
+      - main
     paths:
       - "nexoras/worker-api/**"
       - "nexoras/tests/staging-api-smoke.test.mjs"
