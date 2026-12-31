@@ -1,0 +1,18 @@
+/* NexGPT homepage: calm, static presentation for faster and less distracting browsing. */
+html{scroll-behavior:auto!important}
+body::before{animation:none!important}
+#nex-motion-canvas{display:none!important}
+#welcome *,#welcome *::before,#welcome *::after,
+#welcome~*{animation:none!important;transition:none!important}
+.brand-mark,.welcome-mark,.welcome-mark::after,
+.welcome .welcome-mark::before,.welcome .welcome-mark::after,
+.welcome h1,.nex-hero-core,.nex-core-globe,.nex-core-orbit,
+.nex-core-node,.nex-live-dot,.quest-card,.quest-card::before,
+.quest-orb,.quest-progress span,.quest-toast,.motion-reveal,.motion-glow::after{
+ animation:none!important;
+}
+.composer,.composer:focus-within,.nav-item,.suggestion,.hub-card,
+.classroom-launch,.upgrade-card,.tool-btn,.send-btn,.share-btn,.install-btn,
+.nex-home-card,.nph-primary,.nph-secondary,.nph-work-card{
+ transition:none!important;
+}
