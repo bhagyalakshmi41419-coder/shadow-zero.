@@ -16,3 +16,42 @@ body::before{animation:none!important}
 .nex-home-card,.nph-primary,.nph-secondary,.nph-work-card{
  transition:none!important;
 }
+
+/* Chat-first homepage: remove the dashboard/landing-page layout. */
+.main .welcome.chat-home{
+  position:absolute!important;
+  top:43%!important;left:50%!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  width:min(680px,calc(100% - 36px))!important;
+  max-height:calc(100% - 230px)!important;
+  overflow:visible!important;
+  padding:20px 10px!important;
+  margin:0!important;
+  text-align:center!important;
+}
+.chat-home .welcome-mark{
+  width:48px;height:48px;margin:0 auto 22px;border-radius:15px;
+  font-size:23px;box-shadow:none!important;
+}
+.chat-home h1{font-size:clamp(26px,4vw,34px)!important;letter-spacing:-1.1px!important}
+.chat-home>p{font-size:14px!important;color:#858585!important;margin:12px auto 0!important}
+.chat-home .prompt-suggestions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:540px;margin:26px auto 0!important;gap:9px;
+}
+.chat-home .suggestion{
+  min-height:46px;padding:10px 12px;border-radius:12px;
+  justify-content:flex-start;text-align:left;background:var(--surface,#fff);
+  box-shadow:none!important;transform:none!important;
+}
+.conversation{display:none}
+.conversation.visible{display:block}
+@media(max-width:760px){
+  .main .welcome.chat-home{top:42%!important;width:calc(100% - 28px)!important;max-height:calc(100% - 190px)!important;padding:12px 4px!important}
+  .chat-home .welcome-mark{width:42px;height:42px;margin-bottom:18px}
+  .chat-home h1{font-size:27px!important}
+  .chat-home>p{font-size:13px!important;max-width:300px}
+  .chat-home .prompt-suggestions{gap:7px;margin-top:20px!important}
+  .chat-home .suggestion{min-height:44px;padding:9px 10px;font-size:11px}
+}
+body[data-theme="dark"] .chat-home .suggestion{background:#172033;color:#e5e7eb;border-color:#334155}
