@@ -87,44 +87,16 @@
       <div class="top-left"><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar">☰</button><span class="mobile-brand">NexGPT 3.1</span><button class="model-picker" id="modelPicker">NexGPT <span class="model-tag">2.2 Preview</span><span class="down">⌄</span></button></div>
       <div class="top-actions"><button class="install-btn" id="installBtn">↓ Install app</button><button class="share-btn" id="shareBtn">↗ <span>Share</span></button><button class="icon-btn" id="moreBtn" aria-label="More options">•••</button></div>
     </header>
-    <section class="welcome" id="welcome">
-      <div class="nex-nature-scene" role="img" aria-label="A cinematic mountain landscape at sunset, with layered hills, soft mist and a glowing sun">
-        <div class="nex-nature-sun"></div>
-        <div class="nex-nature-haze"></div>
-        <svg class="nex-nature-landscape" viewBox="0 0 1200 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <path d="M0 190 135 100 235 165 390 55 535 170 690 82 835 178 1000 68 1200 175V280H0Z" fill="#647f91" opacity=".48"/>
-          <path d="m0 220 180-94 125 75 180-112 165 115 155-83 180 105 125-80 90 54v80H0Z" fill="#294e58" opacity=".78"/>
-          <path d="m0 235 160-52 130 48 180-72 155 73 170-53 160 63 145-47 100 42v43H0Z" fill="#173c3b"/>
-          <path d="M0 250q180-42 340 0t330-4q180-42 330 4t200-2v32H0Z" fill="#102d2d"/>
-          <g fill="#102b2b" opacity=".9">
-            <path d="m72 250 22-58 22 58zm-9 0 31-79 31 79zm108 0 20-48 20 48zm-8 0 28-69 28 69zm830 0 23-57 23 57zm-10 0 33-82 33 82zm90 0 18-43 18 43zm-8 0 26-65 26 65z"/>
-          </g>
-        </svg>
-        <span class="nex-nature-caption">A LITTLE SPACE TO BREATHE</span>
-      </div>
-      <div class="welcome-mark">N</div>
+    <section class="welcome chat-home" id="welcome">
+      <div class="welcome-mark" aria-hidden="true">N</div>
       <h1>What can I help with?</h1>
-      <p>Ask anything. Learn clearly with Himakarthik AI Coach across every NexGPT mode.</p>
-      <div class="nex-hero-core" aria-label="NexGPT animated AI core">
-        <div class="nex-core-orbit orbit-one"></div><div class="nex-core-orbit orbit-two"></div>
-        <div class="nex-core-orbit orbit-three"></div>
-        <div class="nex-core-globe"><span>N</span></div>
-        <span class="nex-core-node node-a">✦</span><span class="nex-core-node node-b">⌘</span><span class="nex-core-node node-c">⌕</span>
+      <p>Ask anything. NexGPT is ready to help you learn, research, code and create.</p>
+      <div class="prompt-suggestions" id="promptSuggestions">
+        <button class="suggestion" data-prompt="Explain a difficult topic in simple steps"><span>✧</span> Explain a topic</button>
+        <button class="suggestion" data-prompt="Help me write something clear and polished"><span>✎</span> Help me write</button>
+        <button class="suggestion" data-prompt="Research this topic and include reliable sources"><span>⌕</span> Research a topic</button>
+        <button class="suggestion" data-prompt="Help me brainstorm creative ideas"><span>✳</span> Brainstorm ideas</button>
       </div>
-      <div class="nex-home-kicker"><span class="nex-live-dot"></span> ONE WORKSPACE. MANY POSSIBILITIES.</div>
-      <div class="nex-home-cards" aria-label="Featured NexGPT workspaces">
-        <a class="nex-home-card" href="/classroom.html"><span class="nex-card-icon">✧</span><span><b>Learn</b><small>Understand any topic, step by step.</small></span><span class="nex-card-arrow">↗</span></a>
-        <a class="nex-home-card" href="/research.html"><span class="nex-card-icon">⌕</span><span><b>Discover</b><small>Explore ideas and research topics.</small></span><span class="nex-card-arrow">↗</span></a>
-        <a class="nex-home-card" href="/coding.html"><span class="nex-card-icon">⌘</span><span><b>Create</b><small>Build, code and bring ideas to life.</small></span><span class="nex-card-arrow">↗</span></a>
-      </div>
-      <p class="founder-credit">Founded by <a href="/founder.html">Himakarthik Saladagu</a> · Founder &amp; Creator</p>
-      <section class="quest-card" id="nexQuest" aria-label="Daily NexGPT mission">
-        <div class="quest-orb" aria-hidden="true">✦</div>
-        <div class="quest-copy"><span class="quest-kicker">TODAY'S MINI MISSION</span><h2 id="questTitle">Explore a new NexGPT mode</h2><p id="questDescription">Try one workspace or ask NexGPT a question to earn your daily XP.</p><div class="quest-progress"><span id="questProgress"></span></div><small id="questStatus" aria-live="polite">0 / 1 mission completed</small></div>
-        <div class="quest-reward"><strong id="questXp">+25</strong><span>XP</span><div class="quest-level" id="questLevel">LEVEL 1</div></div>
-      </section>
-      <a class="classroom-launch" href="/classroom.html"><span class="classroom-launch-icon">🎓</span><span><b>Meet Himakarthik AI Coach</b><small>Professional explanations · Every subject · Clear step-by-step guidance</small></span><span class="classroom-launch-arrow">→</span></a>
-      <div class="special-workspaces" style="max-width:720px;margin:16px auto;display:flex;flex-wrap:wrap;justify-content:center"><a href="/command-center.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">✧ Command Center</a><a href="/universe.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">✦ NexGPT Infinity</a><a href="/chronoverse.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">⏳ NexGPT Chronoverse</a><a href="/sports.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">🏏 Sports AI</a><a href="/debate.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">⚖ Debate AI</a><a href="/paper-analysis.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">📄 Paper Analysis</a><a href="/research.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">⌕ Research AI</a><a href="/coding.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">⌘ Coding AI</a><a href="/math.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">∑ Math AI</a><a href="/creative.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">✍ Creative Studio</a><a href="/presentation.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">▤ Presentation Studio</a><a href="/document.html" style="display:inline-flex;margin:5px;padding:10px 13px;border:1px solid var(--border,#dce3ec);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff)">📝 Document Studio</a></div><div class="prompt-suggestions" id="promptSuggestions"><button class="suggestion" data-prompt="Explain a difficult topic in simple steps"> <span>✧</span> Explain a topic</button><button class="suggestion" data-prompt="Help me write something clear and polished"> <span>✎</span> Help me write</button><button class="suggestion" data-prompt="Research this topic and include reliable sources"> <span>⌕</span> Research a topic</button><button class="suggestion" data-prompt="Help me brainstorm creative ideas"> <span>✳</span> Brainstorm ideas</button></div>
     </section>
     <section class="hub-panel" id="hubPanel" hidden aria-live="polite">
       <div class="hub-heading"><div><p class="hub-eyebrow">NEXGPT WORKSPACE</p><h1 id="hubTitle">Explore NexGPT</h1><p id="hubDescription">Choose a focused AI workspace.</p></div><button class="hub-close" id="hubClose" type="button">Back to chat</button></div>
