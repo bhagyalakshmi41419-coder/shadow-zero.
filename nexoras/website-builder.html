@@ -13,7 +13,7 @@
 @media(max-width:900px){.layout{grid-template-columns:1fr}.editor{height:300px}.preview{height:380px}}
 @media(max-width:520px){.shell{width:calc(100% - 20px)}.top{align-items:flex-start;padding:12px 0}.toplinks{gap:9px;font-size:.75rem}.hero{padding:28px 0 18px}.hero h1{font-size:2.4rem}.pad{padding:12px}.preview{height:330px}}
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>\n</head>
 <body>
 <div class="shell">
 <header class="top"><a class="brand" href="index.html"><span>N</span>NEXORAS / STUDIO</a><nav class="toplinks"><a href="index.html">Home</a><a href="ecosystem.html">Project Center</a><a href="nexdev.html">NexDev</a></nav></header>
@@ -23,13 +23,13 @@
 <article class="panel"><div class="panel-head">1 / Describe your website</div><div class="pad">
 <label class="label" for="prompt">What should the website do?</label>
 <textarea class="prompt" id="prompt" maxlength="3500" placeholder="Example: Create a clean website for a neighbourhood bookshop. Include a welcoming hero, book categories, opening hours, an about section and a contact form. Use navy, cream and warm orange."></textarea>
-<div class="row"><select class="select" id="style" aria-label="Visual style"><option value="modern">Modern and polished</option><option value="minimal">Minimal and calm</option><option value="bold">Bold and expressive</option><option value="editorial">Editorial and elegant</option></select><button class="btn primary" id="generate">Generate starter ↗</button></div>
+<div class="row"><select class="select" id="style" aria-label="Visual style"><option value="modern">Modern and polished</option><option value="minimal">Minimal and calm</option><option value="bold">Bold and expressive</option><option value="editorial">Editorial and elegant</option></select><button class="btn primary" id="generate">Generate single page ↗</button><button class="btn" id="generateProject">Generate multi-page ↗</button></div><div class="row"><button class="btn" id="saveProject" type="button">Save project</button><select class="select" id="savedProjects" aria-label="Saved projects"><option value="">Saved projects…</option></select><button class="btn" id="loadProject" type="button">Load</button><button class="btn" id="deleteProject" type="button">Delete</button></div><div class="row"><select class="select" id="pageSelect" aria-label="Project page"><option value="index.html">index.html</option></select><span class="hint" id="projectStatus">Projects are saved only in this browser.</span></div>
 <div class="status" id="status" role="status" aria-live="polite">Ready. Describe the page you want to create.</div>
 <div class="examples"><button class="chip" type="button" data-prompt="A responsive personal portfolio for a student creator with an introduction, projects, skills and contact section.">Portfolio</button><button class="chip" type="button" data-prompt="A landing page for a new productivity app with features, workflow, FAQ and a clear call to action.">Product landing</button><button class="chip" type="button" data-prompt="A simple educational website with subject cards, learning resources, a study timetable and a friendly FAQ.">Education</button></div>
 <p class="hint">AI-generated code can contain mistakes. Review it before publishing. The preview is sandboxed and does not have access to your site account or files. Do not enter passwords, API keys or private information. AI requests may be subject to usage limits or charges on the connected Cloudflare account.</p>
 </div></article>
 <article class="panel"><div class="panel-head">2 / Edit and preview</div>
-<div class="preview-toolbar"><span class="label" style="margin:0">HTML workspace</span><div class="toolbar-group"><button class="btn" id="run" type="button">Run preview</button><button class="btn" id="copy" type="button">Copy HTML</button><button class="btn primary" id="download" type="button">Export HTML ↓</button></div></div>
+<div class="preview-toolbar"><span class="label" style="margin:0">HTML workspace</span><div class="toolbar-group"><button class="btn" id="run" type="button">Run preview</button><button class="btn" id="copy" type="button">Copy HTML</button><button class="btn primary" id="download" type="button">Export HTML ↓</button><button class="btn" id="downloadProject" type="button">Export project ZIP ↓</button></div></div>
 <textarea class="editor" id="editor" spellcheck="false" aria-label="Generated HTML code" placeholder="Your generated HTML will appear here. You can edit it before previewing or exporting."></textarea>
 <div class="preview-head">LIVE PREVIEW · Sandboxed browser frame</div><iframe class="preview" id="preview" title="Generated website preview" sandbox="allow-scripts"></iframe>
 </article>
@@ -42,7 +42,10 @@
 const API='https://nexoras-ai-api.bhagyalakshmi41419.workers.dev';
 const $=id=>document.getElementById(id);
 const prompt=$('prompt'),style=$('style'),editor=$('editor'),preview=$('preview'),status=$('status'),generate=$('generate');
+const pages={},STORE='nexoras.website-studio.projects.v1';
+let activePage='index.html',currentProjectId='';
 function setStatus(message){status.textContent=message}
+function setProjectStatus(message){$('projectStatus').textContent=message}
 function extractHtml(text){
  let value=String(text||'').trim();
  const fenced=value.match(/```(?:html)?\s*([\s\S]*?)```/i);
@@ -51,27 +54,80 @@ function extractHtml(text){
  if(start>0)value=value.slice(start);
  return value;
 }
-function render(){const html=editor.value.trim();if(!html){setStatus('Add or generate HTML before previewing.');return}preview.srcdoc=html;setStatus('Preview updated. Check layout and links before exporting.')}
+function render(){const html=editor.value.trim();if(!html){setStatus('Add or generate HTML before previewing.');return}pages[activePage]=html;preview.srcdoc=html;setStatus('Preview updated for '+activePage+'.')}
+function safeFiles(files){
+ if(!files||typeof files!=='object'||Array.isArray(files))throw new Error('The AI response did not contain a files object.');
+ const clean={};
+ for(const [name,content] of Object.entries(files)){
+  if(!/^[a-zA-Z0-9_-]+\.html$/.test(name)||typeof content!=='string'||content.length>250000)continue;
+  const html=extractHtml(content);
+  if(/<html\b|<!doctype\s+html/i.test(html))clean[name]=html;
+ }
+ if(!clean['index.html'])throw new Error('The project must include a valid index.html page. Try again.');
+ if(Object.keys(clean).length>8)throw new Error('The project returned too many pages. Limit it to eight HTML pages.');
+ return clean;
+}
+function updatePageList(){
+ const select=$('pageSelect'),old=activePage;
+ select.innerHTML='';
+ Object.keys(pages).forEach(name=>{const opt=document.createElement('option');opt.value=name;opt.textContent=name;select.appendChild(opt)});
+ activePage=pages[old]?old:(Object.keys(pages)[0]||'index.html');
+ select.value=activePage;
+ editor.value=pages[activePage]||'';
+}
+async function callAI(instruction){
+ const res=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'coding',messages:[{role:'user',content:instruction}]})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||'The AI service is unavailable.');
+ return data;
+}
 generate.addEventListener('click',async()=>{
  const brief=prompt.value.trim();
  if(!brief){setStatus('Describe the website first.');prompt.focus();return}
- if(brief.length>3500){setStatus('Please keep the brief under 3,500 characters.');return}
  generate.disabled=true;generate.textContent='Generating…';setStatus('Nexoras AI is creating your website starter…');
- const instruction='Create a complete, self-contained, responsive HTML website based on this user brief. Visual direction: '+style.options[style.selectedIndex].text+'. Return only the HTML document, without Markdown fences or explanation. Include embedded CSS and minimal vanilla JavaScript only when needed. Use semantic accessible markup, mobile-first layout, clear navigation, sensible placeholder copy, and a professional visual hierarchy. Do not add external dependencies, tracking, remote scripts, fake testimonials, invented contact details, payment collection, login forms, or claims that the site is connected to real services. Any form must be a clearly labelled demo that does not transmit data. Keep the output compact but complete. User brief: '+brief;
- try{
-  const res=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'coding',messages:[{role:'user',content:instruction}]})});
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(data.error||'The AI service is unavailable.');
-  const html=extractHtml(data.answer);
-  if(!/<html\b|<!doctype\s+html/i.test(html))throw new Error('The AI response did not contain a complete HTML document. Try a more specific brief.');
-  editor.value=html;render();setStatus('Website starter generated · '+(data.model||'Nexoras AI')+'. Edit the code or export it when ready.');
- }catch(err){setStatus('Could not generate the page. '+err.message)}
- finally{generate.disabled=false;generate.textContent='Generate starter ↗'}
+ const instruction='Create a complete, self-contained, responsive HTML website based on this brief. Visual direction: '+style.options[style.selectedIndex].text+'. Return only the HTML document. Include embedded CSS and minimal vanilla JavaScript only when needed. Use semantic accessible markup, mobile-first layout, sensible placeholder copy. Do not add external dependencies, tracking, remote scripts, fake testimonials, invented contact details, payment collection, login forms or claims of real integrations. Forms must be labelled demos and must not transmit data. Brief: '+brief;
+ try{const data=await callAI(instruction);const html=extractHtml(data.answer);if(!/<html\b|<!doctype\s+html/i.test(html))throw new Error('No complete HTML document was returned.');Object.keys(pages).forEach(k=>delete pages[k]);pages['index.html']=html;activePage='index.html';updatePageList();render();setStatus('Single-page starter generated · '+(data.model||'Nexoras AI')+'.')}
+ catch(err){setStatus('Could not generate the page. '+err.message)}
+ finally{generate.disabled=false;generate.textContent='Generate single page ↗'}
 });
+$('generateProject').addEventListener('click',async()=>{
+ const brief=prompt.value.trim();if(!brief){setStatus('Describe your website first.');prompt.focus();return}
+ const btn=$('generateProject');btn.disabled=true;btn.textContent='Generating pages…';setStatus('Creating a linked multi-page website. This may take a little longer…');
+ const instruction='Create a complete small multi-page responsive website from this brief. Return ONLY valid JSON, no Markdown, in this exact shape: {"files":{"index.html":"<!doctype html>...","about.html":"<!doctype html>...","contact.html":"<!doctype html>..."}}. Include 3 to 5 pages, always index.html, and make every navigation link connect to the supplied filenames. Each file must be a complete standalone HTML document with embedded CSS. Keep one consistent visual system across pages. Use semantic accessible markup and mobile-first responsive layouts. No external dependencies, remote scripts, trackers, fake testimonials, invented contact details, payment collection, login forms or claims of real integrations. Forms are labelled demo forms and do not transmit data. Use only simple HTML filenames. Visual direction: '+style.options[style.selectedIndex].text+'. User brief: '+brief;
+ try{
+  const data=await callAI(instruction);let raw=String(data.answer||'').trim();const fence=raw.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence)raw=fence[1].trim();
+  const parsed=JSON.parse(raw);const clean=safeFiles(parsed.files);Object.keys(pages).forEach(k=>delete pages[k]);Object.assign(pages,clean);activePage='index.html';updatePageList();render();setStatus('Multi-page project generated: '+Object.keys(pages).join(', '));
+ }catch(err){setStatus('Could not create the multi-page project. '+err.message)}
+ finally{btn.disabled=false;btn.textContent='Generate multi-page ↗'}
+});
+$('pageSelect').addEventListener('change',()=>{pages[activePage]=editor.value;activePage=$('pageSelect').value;editor.value=pages[activePage]||'';preview.srcdoc=editor.value;setStatus('Editing '+activePage+'.')});
 $('run').addEventListener('click',render);
+editor.addEventListener('input',()=>{pages[activePage]=editor.value});
 $('copy').addEventListener('click',async()=>{if(!editor.value.trim()){setStatus('There is no HTML to copy yet.');return}try{await navigator.clipboard.writeText(editor.value);setStatus('HTML copied to clipboard.')}catch{setStatus('Clipboard is unavailable in this browser.')}});
-$('download').addEventListener('click',()=>{if(!editor.value.trim()){setStatus('Generate or add HTML before exporting.');return}const blob=new Blob([editor.value],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexoras-website.html';a.click();URL.revokeObjectURL(url);setStatus('HTML export prepared. Review the file before publishing.')});
+$('download').addEventListener('click',()=>{if(!editor.value.trim()){setStatus('Generate or add HTML before exporting.');return}const blob=new Blob([editor.value],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=activePage;a.click();URL.revokeObjectURL(url);setStatus(activePage+' export prepared.')});
+function readProjects(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch{return {}}}
+function refreshSaved(){const select=$('savedProjects'),all=readProjects();select.innerHTML='<option value="">Saved projects…</option>';Object.values(all).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;select.appendChild(o)});if(currentProjectId)select.value=currentProjectId}
+$('saveProject').addEventListener('click',()=>{
+ pages[activePage]=editor.value;if(!Object.keys(pages).length||!pages['index.html']){setProjectStatus('Generate a website before saving.');return}
+ const all=readProjects(),id=currentProjectId||('p-'+Date.now()),name=(prompt.value.trim().slice(0,48)||'Untitled website');
+ all[id]={id,name,brief:prompt.value,style:style.value,pages:{...pages},updatedAt:new Date().toISOString()};
+ try{localStorage.setItem(STORE,JSON.stringify(all));currentProjectId=id;refreshSaved();setProjectStatus('Saved in this browser.')}catch{setProjectStatus('Browser storage is full or unavailable. Export your project instead.')}
+});
+$('loadProject').addEventListener('click',()=>{const id=$('savedProjects').value,record=readProjects()[id];if(!record){setProjectStatus('Choose a saved project first.');return}Object.keys(pages).forEach(k=>delete pages[k]);Object.assign(pages,record.pages||{});currentProjectId=id;prompt.value=record.brief||'';style.value=record.style||'modern';activePage='index.html';updatePageList();render();refreshSaved();setProjectStatus('Loaded '+record.name+'.')});
+$('deleteProject').addEventListener('click',()=>{const id=$('savedProjects').value;if(!id){setProjectStatus('Choose a saved project first.');return}const all=readProjects();delete all[id];localStorage.setItem(STORE,JSON.stringify(all));if(currentProjectId===id)currentProjectId='';refreshSaved();setProjectStatus('Saved browser copy deleted.')});
+$('downloadProject').addEventListener('click',async()=>{
+ pages[activePage]=editor.value;if(!Object.keys(pages).length){setStatus('Generate a project before exporting.');return}
+ const btn=$('downloadProject');btn.disabled=true;btn.textContent='Preparing ZIP…';
+ try{
+  if(typeof JSZip==='undefined')throw new Error('ZIP library did not load. Check your connection and reload this page.');
+  const zip=new JSZip();Object.entries(pages).forEach(([name,html])=>zip.file(name,html));
+  zip.file('README.txt','Nexoras Website Studio export\nOpen index.html to preview locally. Review all generated code before publishing.\n');
+  const blob=await zip.generateAsync({type:'blob'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexoras-website-project.zip';a.click();URL.revokeObjectURL(url);setStatus('Project ZIP exported with '+Object.keys(pages).length+' HTML pages.');
+ }catch(err){setStatus('Could not export ZIP. '+err.message)}
+ finally{btn.disabled=false;btn.textContent='Export project ZIP ↓'}
+});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{prompt.value=b.dataset.prompt;prompt.focus()}));
+refreshSaved();
 })();
 </script>
 </body>
