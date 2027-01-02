@@ -33,6 +33,9 @@ test("LifeOS discloses local-only storage and human review boundaries", () => {
   assert.match(html, /does not run autonomous background agents/);
   assert.match(html, /Review generated output before using it/);
   assert.match(js, /localStorage/);
+  assert.match(js, /Browser storage is unavailable or full/);
+  assert.match(js, /const readText=/);
+  assert.match(html, /id="storageStatus"/);
 });
 
 test("AI requests use the same NexGPT API origin as the main chat", () => {
