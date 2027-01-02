@@ -1,0 +1,31 @@
+name: NexGPT LifeOS release checks
+on:
+  pull_request:
+    paths:
+      - "lifeos.html"
+      - "lifeos.js"
+      - "lifeos.css"
+      - "index.html"
+      - "tests/lifeos-release-check.test.mjs"
+      - ".github/workflows/lifeos-release-check.yml"
+  push:
+    branches:
+      - nexgpt-nextgen-2027
+    paths:
+      - "lifeos.html"
+      - "lifeos.js"
+      - "lifeos.css"
+      - "index.html"
+      - "tests/lifeos-release-check.test.mjs"
+      - ".github/workflows/lifeos-release-check.yml"
+permissions:
+  contents: read
+jobs:
+  lifeos-static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/lifeos-release-check.test.mjs

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="NexGPT LifeOS — tasks, projects, AI workforce planning and creator tools in one workspace.">
+<title>NexGPT LifeOS & AI Workforce</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/lifeos.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">NexGPT <span>LifeOS</span></a><nav><a href="/">Chat</a><a href="/command-center.html">Command Center</a></nav></header>
+<main class="shell">
+<section class="hero"><div class="eyebrow">YOUR PERSONAL AI WORKSPACE</div><h1>Make progress.<br><span>One clear plan at a time.</span></h1><p>Organize your work, ask NexGPT to plan a project, and turn ideas into useful drafts.</p></section>
+<div class="tabs" role="tablist" aria-label="LifeOS workspaces">
+<button class="tab active" data-tab="life" role="tab" aria-selected="true">◈ LifeOS</button>
+<button class="tab" data-tab="workforce" role="tab" aria-selected="false">✦ AI Workforce</button>
+<button class="tab" data-tab="creator" role="tab" aria-selected="false">⌘ Creator Studio</button>
+</div>
+<section class="panel active" id="life" role="tabpanel">
+<div class="section-head"><div><div class="eyebrow">PERSONAL COMMAND VIEW</div><h2>Today at a glance</h2></div><span class="local-tag">Saved on this device</span></div>
+<div class="stats"><article><small>Open tasks</small><strong id="openCount">0</strong></article><article><small>Completed</small><strong id="doneCount">0</strong></article><article><small>Projects</small><strong id="projectCount">0</strong></article></div>
+<div class="columns">
+<article class="card"><h3>Quick task</h3><form id="taskForm"><label for="taskTitle">What needs to get done?</label><input id="taskTitle" maxlength="120" required placeholder="e.g. Finish science revision"><div class="inline"><label class="grow" for="taskDue">Due date</label><input id="taskDue" type="date"></div><button class="primary" type="submit">Add task</button></form><ul id="taskList" class="items"></ul></article>
+<article class="card"><h3>Projects</h3><form id="projectForm"><label for="projectTitle">Project name</label><input id="projectTitle" maxlength="100" required placeholder="e.g. NexGPT 4.0"><label for="projectDesc">Short outcome</label><textarea id="projectDesc" rows="2" maxlength="240" placeholder="What does success look like?"></textarea><button class="primary" type="submit">Create project</button></form><div id="projectList" class="items"></div></article>
+</div>
+<article class="card notes"><h3>Quick notes</h3><label for="notes">Ideas, reminders and useful context</label><textarea id="notes" rows="5" maxlength="8000" placeholder="Write a note. It is stored only in this browser."></textarea><div class="foot">Autosaves locally as you type. <span id="storageStatus" role="status" aria-live="polite"></span></div></article>
+</section>
+<section class="panel" id="workforce" role="tabpanel" hidden>
+<div class="section-head"><div><div class="eyebrow">COORDINATOR + SPECIALISTS</div><h2>AI Workforce Planner</h2></div><span class="local-tag">Human-reviewed plans</span></div>
+<p class="muted">Describe an outcome. NexGPT will create a structured plan with roles, deliverables and checkpoints. This version plans work using the existing NexGPT AI API; it does not run autonomous background agents or access external accounts.</p>
+<div class="card"><form id="workForm"><label for="workGoal">What should the team accomplish?</label><textarea id="workGoal" rows="4" maxlength="3000" required placeholder="Example: Plan and build a simple portfolio website with a homepage, projects section and contact page."></textarea><div class="inline"><div class="grow"><label for="workTime">Time available</label><select id="workTime"><option>One day</option><option selected>One week</option><option>Two weeks</option><option>One month</option></select></div><div class="grow"><label for="workStyle">Planning style</label><select id="workStyle"><option>Practical and lean</option><option>Detailed and thorough</option><option>Learning-focused</option></select></div></div><button class="primary" id="planBtn" type="submit">✦ Generate team plan</button></form><div id="planStatus" class="status" role="status"></div><div id="planResult" class="ai-result" aria-live="polite"></div></div>
+<div class="role-grid"><article><b>Coordinator</b><span>Clarifies the goal and sequences the work.</span></article><article><b>Researcher</b><span>Collects background and checks assumptions.</span></article><article><b>Builder</b><span>Proposes implementation steps and deliverables.</span></article><article><b>Reviewer</b><span>Defines testing, risks and quality checks.</span></article></div>
+</section>
+<section class="panel" id="creator" role="tabpanel" hidden>
+<div class="section-head"><div><div class="eyebrow">IDEA TO FIRST DRAFT</div><h2>Creator Studio</h2></div><span class="local-tag">AI-assisted drafting</span></div>
+<p class="muted">Create a structured starting point for a website, app, document or presentation. Review generated output before using it.</p>
+<div class="card"><form id="creatorForm"><label for="creatorType">What are you creating?</label><select id="creatorType"><option>Website plan</option><option>App feature specification</option><option>HTML landing page starter</option><option>Project report</option><option>Presentation outline</option><option>Product launch plan</option></select><label for="creatorBrief">Describe your idea</label><textarea id="creatorBrief" rows="5" maxlength="4000" required placeholder="Describe the audience, purpose, key features and style."></textarea><button class="primary" id="createBtn" type="submit">✧ Create first draft</button></form><div id="creatorStatus" class="status" role="status"></div><div id="creatorResult" class="ai-result" aria-live="polite"></div></div>
+</section>
+<footer> NEXGPT · Built for learning, planning and creating. <span>Tasks, projects and notes on this page stay in this browser.</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js" defer></script><script src="/lifeos.js" defer></script>
+</body></html>
