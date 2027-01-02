@@ -57,6 +57,6 @@ test("mobile layout has responsive single-column rules", () => {
 
 test("main NexGPT navigation links to LifeOS and its sub-workspaces", () => {
   assert.match(indexHtml, /href="\/lifeos\.html"/);
-  assert.match(main, /href="\/lifeos\.html#workforce"/);
-  assert.match(main, /href="\/lifeos\.html#creator"/);
+  assert.match(indexHtml, /href="\/lifeos\.html#workforce"/);
+  assert.match(indexHtml, /href="\/lifeos\.html#creator"/);
 });
