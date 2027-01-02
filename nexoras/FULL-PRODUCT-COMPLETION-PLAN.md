@@ -84,3 +84,12 @@ For each product attach: deployed staging URL, tested user flows, integration te
 - Verified in source: delete control, owner-filtered cloud request, local clear routine, and confirmation guard are present.
 - Supabase project checks: NexLabs table has RLS enabled; SELECT/INSERT/UPDATE/DELETE policies restrict access to `auth.uid() = user_id`; Supabase issue checks returned no warning findings.
 - Still required: browser-level testing with an authorized test account, cross-user isolation test, sign-in/session expiry test, and confirmation that deployed Pages serves this branch after an intentional release. No production deployment was made.
+
+
+## Progress update — NexCloud local workspace v1
+- Replaced the misleading sample-metrics dashboard with a functional local project workspace.
+- Implemented project create/edit/delete, project status/type, environment labels, optional project URL, notes, recent-project view, local activity history, JSON export/import, and confirmation-gated local data clearing.
+- Project and activity records persist in browser IndexedDB. User-provided strings are escaped before rendering; external project links are restricted to HTTP(S) and opened with `noopener noreferrer`.
+- The interface explicitly states that this release does not connect to cloud providers, provision infrastructure, deploy code, or represent real usage/billing. It does not ask users to store credentials or API keys.
+- This is a usable local workspace milestone, not completion of the planned provider-backed NexCloud cloud control plane.
+- Still required: browser testing across supported browsers/devices, IndexedDB failure and import edge-case tests, accessibility review, secure server-side identity/provider connection design, encrypted provider-token storage, real provider APIs, and end-to-end staging tests. No production deployment was made.
