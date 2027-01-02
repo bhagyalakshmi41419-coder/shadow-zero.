@@ -74,3 +74,13 @@ Target: Turn each existing prototype into a genuinely usable, tested product bef
 
 ## Completion evidence required per product
 For each product attach: deployed staging URL, tested user flows, integration test results, security checks, known limitations, and a rollback plan. A committed UI or passing mocked unit test alone is not completion.
+
+
+## Progress update — NexLabs data controls
+- Added an explicit, confirmation-gated "Delete my experiment data" action on the development branch.
+- For signed-in users, it waits for pending sync and deletes only rows matching the authenticated user's ID through the existing Supabase REST API. The database's existing RLS ownership policies remain the enforcement boundary.
+- It clears the local browser registry only after cloud deletion succeeds; if cloud deletion fails, the local copy is preserved.
+- The action does not delete the Supabase login account. The UI states this distinction.
+- Verified in source: delete control, owner-filtered cloud request, local clear routine, and confirmation guard are present.
+- Supabase project checks: NexLabs table has RLS enabled; SELECT/INSERT/UPDATE/DELETE policies restrict access to `auth.uid() = user_id`; Supabase issue checks returned no warning findings.
+- Still required: browser-level testing with an authorized test account, cross-user isolation test, sign-in/session expiry test, and confirmation that deployed Pages serves this branch after an intentional release. No production deployment was made.
