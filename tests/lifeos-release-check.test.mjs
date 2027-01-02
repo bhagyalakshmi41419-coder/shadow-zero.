@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [html, js, css, mainApp] = await Promise.all([
+const [html, js, css, mainApp, indexHtml] = await Promise.all([
   readFile(new URL("../lifeos.html", import.meta.url), "utf8"),
   readFile(new URL("../lifeos.js", import.meta.url), "utf8"),
   readFile(new URL("../lifeos.css", import.meta.url), "utf8"),
-  readFile(new URL("../app.js", import.meta.url), "utf8")
+  readFile(new URL("../app.js", import.meta.url), "utf8"),
+  readFile(new URL("../index.html", import.meta.url), "utf8")
 ]);
 
 test("LifeOS exposes all three workspaces and accessible tab controls", () => {
@@ -55,7 +56,7 @@ test("mobile layout has responsive single-column rules", () => {
 });
 
 test("main NexGPT navigation links to LifeOS and its sub-workspaces", () => {
-  assert.match(main, /href="\/lifeos\.html"/);
+  assert.match(indexHtml, /href="\/lifeos\.html"/);
   assert.match(main, /href="\/lifeos\.html#workforce"/);
   assert.match(main, /href="\/lifeos\.html#creator"/);
 });
