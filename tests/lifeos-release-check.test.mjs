@@ -39,7 +39,7 @@ test("AI requests use the same NexGPT API origin as the main chat", () => {
   const mainApi = main.match(/const API_URL="([^"]+)"/)?.[1];
   assert.ok(lifeApi, "LifeOS API origin is defined");
   assert.equal(lifeApi, mainApi, "LifeOS and main chat must use the same API origin");
-  assert.match(js, /fetch\(API\+"\\/chat"/);
+  assert.ok(js.includes('fetch(API+"/chat"'), "LifeOS must call the /chat endpoint");
   assert.match(js, /messages:\[\{role:"user",content:prompt\}\]/);
 });
 
