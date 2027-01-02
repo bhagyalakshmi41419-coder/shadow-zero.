@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [html, js, css, main] = await Promise.all([
+const [html, js, css, mainApp] = await Promise.all([
   readFile(new URL("../lifeos.html", import.meta.url), "utf8"),
   readFile(new URL("../lifeos.js", import.meta.url), "utf8"),
   readFile(new URL("../lifeos.css", import.meta.url), "utf8"),
-  readFile(new URL("../index.html", import.meta.url), "utf8")
+  readFile(new URL("../app.js", import.meta.url), "utf8")
 ]);
 
 test("LifeOS exposes all three workspaces and accessible tab controls", () => {
@@ -36,7 +36,7 @@ test("LifeOS discloses local-only storage and human review boundaries", () => {
 
 test("AI requests use the same NexGPT API origin as the main chat", () => {
   const lifeApi = js.match(/const API="([^"]+)"/)?.[1];
-  const mainApi = main.match(/const API_URL="([^"]+)"/)?.[1];
+  const mainApi = mainApp.match(/const API_URL="([^"]+)"/)?.[1];
   assert.ok(lifeApi, "LifeOS API origin is defined");
   assert.equal(lifeApi, mainApi, "LifeOS and main chat must use the same API origin");
   assert.ok(js.includes('fetch(API+"/chat"'), "LifeOS must call the /chat endpoint");
