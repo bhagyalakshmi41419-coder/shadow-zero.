@@ -33,3 +33,11 @@ NexGPT is an independently branded AI workspace built as a responsive website an
 
 ## Deploy
 The frontend is hosted separately from the API Worker. Deploy static assets from this repository and deploy the API Worker through Cloudflare. Test chat, search, image generation, OCR and PWA installation after each deployment.
+
+
+## Next-generation workspaces (branch: nexgpt-nextgen-2027)
+- `/lifeos.html`: local-first task list, project list and notes.
+- `/lifeos.html#workforce`: AI-assisted workforce planning through the existing `/chat` API. It produces proposed role assignments and checkpoints; it does not launch autonomous background agents.
+- `/lifeos.html#creator`: AI-assisted first drafts for website plans, app specifications, landing-page starters, reports and presentations.
+- LifeOS tasks, projects and notes are stored in browser localStorage on the current device. They are not synced to the existing device-scoped chat backup and may be lost if browser storage is cleared.
+- These additions require the existing Cloudflare Pages deployment to publish the branch changes. They do not configure provider keys, increase quotas or promise unlimited usage.
